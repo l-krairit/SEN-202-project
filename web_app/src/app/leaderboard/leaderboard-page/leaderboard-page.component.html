@@ -1,0 +1,56 @@
+<!-- leaderboard-page.component.html -->
+<div class="leaderboard-container full-screen-tap" (click)="goToCountdown()">
+  <div class="leaderboard-screen">
+    <div class="power-company-container">Powered By Sonar AudioBook</div>
+
+    <!-- Background -->
+    <img [src]="currentView === 'today' 
+  ? '../../../assets/images/guess_who_read/leaderboard_today_background.svg' 
+  : '../../../assets/images/guess_who_read/leaderboard_all_time_background.svg'" alt="" class="background-asset">
+    <!-- Trophy (Animated GIF) -->
+    <div class="trophy-container">
+      <img src="../../../assets/images/guess_who_read/trophy_gif.svg" alt="Trophy" class="trophy">
+    </div>
+
+    <!-- Title -->
+    <h1 class="main-title">GUESS WHO READ IT?</h1>
+    <h2 class="leaderboard-title">LEADERBOARD</h2>
+
+    <!-- Leaderboard Table -->
+    <div class="leaderboard-table">
+      <!-- Table Header -->
+      <div class="table-header">
+        <div class="rank-col">Rank</div>
+        <div class="name-col">Name</div>
+        <div class="score-col">Score</div>
+      </div>
+
+      <!-- Leaderboard Entries -->
+      <div *ngFor="let entry of leaderboardData" class="leaderboard-entry" [class.first-place]="entry.rank === 1"
+        [class.legacy]="entry.legacy" [class.current]="!entry.legacy" [class.second-place]="entry.rank === 2"
+        [class.third-place]="entry.rank===3">
+
+        <div class="rank-content">
+          <span class="rank-number">{{ entry.rank }}</span>
+          <img *ngIf="entry.rank === 1" src="../../../assets/images/guess_who_read/full_star.svg" alt="1st place star"
+            class="rank-image">
+          <img *ngIf="entry.legacy" src="../../../assets/images/guess_who_read/star_frame.svg" alt="legacy medal"
+            class="rank-image">
+        </div>
+
+        <div class="name-cell">{{ entry.name }}</div>
+        <div class="score-cell">{{ entry.score }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="buttons-container">
+    <div class="today-button" [class.active]="currentView === 'today'"
+      (click)="switchView('today'); $event.stopPropagation()">
+      Today
+    </div>
+    <div class="all-time-button" [class.active]="currentView === 'alltime'"
+      (click)="switchView('alltime'); $event.stopPropagation()">
+      All Time
+    </div>
+  </div>
+</div>

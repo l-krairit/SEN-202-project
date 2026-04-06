@@ -1,0 +1,21 @@
+<div class="language-selector" [class]="getLanguageClass()">
+    <span class="language-label">{{ languageService.translate('menu.changeLanguage') }}</span>
+
+    <div class="language-options">
+        <div class="language-item">
+            <span class="triangle" [class.visible]="languageService.language() === 'en'">▶</span>
+            <div class="language-text" [class.active]="languageService.language() === 'en'"
+                (click)="languageService.setLanguage('en')">
+                {{ languageService.translate('menu.english') }}
+            </div>
+        </div>
+
+        <div class="language-item">
+            <span class="triangle" [class.visible]="languageService.language() === 'th'">▶</span>
+            <div class="language-text" [class.active]="languageService.language() === 'th'"
+                (click)="languageService.setLanguage('th')">
+                {{ languageService.translate('menu.thai') }}
+            </div>
+        </div>
+    </div>
+</div>

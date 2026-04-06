@@ -1,0 +1,45 @@
+<div class="screen-container">
+    <div class="window-container">
+        <div class="top-bar-win-container">
+            <img class="title-icon" src="assets/images/text_to_track/title-icon.svg" alt="Text-To-Track Logo">
+            <div class="title">Text-To-Track</div>
+            <div class="window-buttons">
+                <div class="win-button minimize"></div>
+                <div class="win-button maximize"></div>
+                <div class="win-button close"></div>
+            </div>
+        </div>
+        <div class="dir-grid-container">
+            <div class="dir-container" *ngFor="let folder of paginatedFolders; trackBy: trackByFolderId"
+                (click)="onFolderClick(folder)">
+                <img class="folder-icon" src="assets/images/text_to_track/folder.svg" alt="Folder icon">
+                <div class="folder-name">{{ folder.title }}</div>
+            </div>
+        </div>
+        <div class="bottom-bar-win-container">
+            <span>{{ lang.t('page') }} {{ currPage }} / {{ totalPages }}</span>
+            <div class="pagination-buttons">
+                <button (click)="moveToPrevPage()" class="pagination-btn prev-btn">
+                    <img src="assets/images/text_to_track/arrow-left.svg" alt="Previous page" width="90%" height="90%">
+                </button>
+                <button (click)="moveToNextPage()" class="pagination-btn next-btn">
+                    <img src="assets/images/text_to_track/arrow-right.svg" alt="Next page" width="90%" height="90%">
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="task-bar">
+        <div class="start-button">
+            <img class="start-icon" src="assets/images/text_to_track/start.svg" alt="Start Menu Icon" width="30%"
+                height="70%">
+            <div class="start-text">Start</div>
+        </div>
+        <div class="program-button">
+            <img class="program-icon" src="assets/images/text_to_track/program.svg" alt="Text-To-Track Icon" width="20%"
+                height="70%">
+            <div class="program-text">Sonar AudioBooks</div>
+        </div>
+        <tt-language></tt-language>
+        <img class="battery-icon" src="assets/images/text_to_track/battery.svg" alt="Battery">
+    </div>
+</div>

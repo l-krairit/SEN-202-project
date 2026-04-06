@@ -1,0 +1,24 @@
+<div class="complete-page-container" [class]="getLanguageClass()">
+    <div class="game-screen">
+        <div class="power-company-container">Powered By Sonar AudioBook</div>
+
+        <!-- Background -->
+        <img src="../../../assets/images/guess_who_read/game_over_background.svg" alt="" class="background-asset">
+
+        <!-- Main content -->
+        <div class="content">
+            <!-- Title -->
+            <h1 class="title" [class]="getLanguageClass()">MISSION COMPLETE!</h1>
+
+            <div *ngIf="gameResults" class="player-stats">
+                <div class="player-name">{{ gameResults.playerName }}</div>
+                <div class="stat-info">{{ languageService.translate('complete.correct_answer') }}
+                    {{gameResults.correct}}/{{gameResults.totalQuestion}}</div>
+                <div class="stat-info">{{ languageService.translate('complete.timer') }}
+                    {{formatTime(gameResults.totalTime)}}</div>
+                <div class="stat-info">{{ languageService.translate('complete.final_score') }}
+                    {{gameResults.totalScore}}</div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,423 @@
+/* Root canvas locked to 1920×1080 */
+.screen-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: top left;
+    background-image: url('/assets/images/text_to_track/bg.svg');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+}
+
+/* Main window */
+.window-container {
+    position: absolute;
+    top: 486px;
+    /* 45% of 1080 */
+    left: 960px;
+    /* 50% of 1920 */
+    transform: translate(-50%, -50%);
+    width: 1267.2px;
+    /* 66% of 1920 */
+    height: 810px;
+    /* 75% of 1080 */
+    background-color: var(--light);
+    border-radius: 19.2px;
+    /* 1vw */
+    box-shadow:
+        inset -6.72px -6.72px 0 #717526,
+        /* -0.35vw */
+        inset 6.72px 6.72px 0 #CED453,
+        /* 0.35vw */
+        0 0 28.8px 9.6px rgba(221, 255, 184, 0.25);
+    /* 1.5vw / 0.5vw */
+    display: flex;
+    flex-direction: column;
+    padding: 15.36px;
+    /* 0.8vw */
+    /* gap: 3.84px; */
+    /* 0.2vw */
+}
+
+/* Top bar */
+.top-bar-win-container {
+    min-height: 81px;
+    /* 10% of 810 */
+    border-radius: 9.6px;
+    /* 0.5vw */
+    background-color: var(--dark);
+    display: flex;
+    align-items: center;
+    padding: 0 19.2px 0 38.4px;
+    /* 0 1vw 0 2vw */
+    box-shadow:
+        inset 5.76px 5.76px 0 #04212E,
+        /* 0.3vw */
+        inset -5.76px -5.76px 0 #2B9FB7;
+    /* -0.3vw */
+}
+
+.title {
+    font-family: 'Windows95', sans-serif;
+    font-size: 37.8px;
+    /* 3.5vh */
+    color: var(--yellow);
+    font-weight: normal;
+    text-align: center;
+}
+
+.title-icon {
+    min-height: 64.8px;
+    /* 6vh */
+    align-items: center;
+    padding-right: 32.4px;
+    /* 3vh */
+}
+
+.window-buttons {
+    flex-direction: row;
+    align-items: center;
+    display: flex;
+    margin-left: auto;
+}
+
+/* Window buttons */
+.win-button {
+    background-color: #E5DBD8;
+    width: 52.8px;
+    /* 2.75vw */
+    height: 52.8px;
+    /* 2.75vw */
+    position: relative;
+    background-size: 50% auto;
+    background-position: center;
+    margin-right: 10.8px;
+    /* 1vh */
+    box-shadow:
+        inset 7.68px 7.68px 0 #FFFFFF,
+        /* 0.4vw */
+        inset -7.68px -7.68px 0 #D7B685;
+    /* -0.4vw */
+}
+
+.win-button.minimize {
+    background-image: url('/assets/images/text_to_track/minimize.svg');
+    background-repeat: no-repeat;
+}
+
+.win-button.maximize {
+    background-image: url('/assets/images/text_to_track/maximize.svg');
+    background-repeat: no-repeat;
+}
+
+.win-button.close {
+    background-image: url('/assets/images/text_to_track/close.svg');
+    background-repeat: no-repeat;
+}
+
+/* Middle content */
+.middle-win-container {
+    display: flex;
+    flex-direction: column;
+    padding: 57.6px 38.4px;
+    /* 3vw 2vw */
+    font-family: 'Windows95', sans-serif;
+    font-size: 32.4px;
+    /* 3vh */
+    color: #000000;
+}
+
+.info-container {
+    display: flex;
+    gap: 48px;
+    /* 2.5vw */
+    padding: 19.2px 0;
+    /* 1vw 0 */
+    width: 100%;
+    height: 486px;
+    /* 45vh */
+}
+
+.mount {
+    position: relative;
+    width: 32%;
+    height: 486px;
+    /* 45vh */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 9.6px;
+    /* 0.5vw */
+    padding: 19.2px;
+    /* 1vw */
+    box-shadow:
+        inset 5.76px 5.76px 0 #D7B685,
+        /* 0.3vw */
+        inset -5.76px -5.76px 0 #FFFFFF;
+    /* -0.3vw */
+}
+
+.info-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.info-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10.8px;
+    /* 1vh */
+    height: 518.4px;
+    /* 48vh */
+    min-height: 0;
+}
+
+.info-top-row {
+    display: flex;
+    align-items: center;
+    gap: 16.2px;
+    /* 1.5vh */
+}
+
+.info-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: 'Windows95', sans-serif;
+    font-size: 27px;
+    /* 2.5vh */
+    color: #000;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* QR button */
+.qr-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 19.2px;
+    /* 1vw */
+    padding: 9.6px 19.2px;
+    /* 0.5vw 1vw */
+    height: 54px;
+    /* 5vh */
+    background-color: var(--dark);
+    border: none;
+    border-radius: 5.76px;
+    /* 0.3vw */
+    cursor: pointer;
+    box-shadow:
+        inset 3.84px 3.84px 0 #2B9FB7,
+        /* 0.2vw */
+        inset -3.84px -3.84px 0 #04212E;
+    /* -0.2vw */
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.qr-text {
+    font-family: 'Windows95', sans-serif;
+    font-size: 27px;
+    /* 2.5vh */
+    color: var(--yellow);
+}
+
+/* Description panel */
+.info-bottom-row {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.info-description {
+    word-wrap: break-word;
+    font-family: 'Windows95', sans-serif;
+    border-radius: 9.6px;
+    /* 0.5vw */
+    font-size: 35px;
+    /* 2vh */
+    color: #000000;
+    line-height: 1.4;
+    padding: 38.4px;
+    /* 2vw */
+    background-color: #FBFBFB;
+    box-shadow:
+        inset 3.84px 3.84px 0 #D7B685,
+        /* 0.2vw */
+        inset -3.84px -3.84px 0 #FFFFFF;
+    /* -0.2vw */
+
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #D7B685 #E5DBD8;
+    flex: 1;
+}
+
+/* Back link */
+.back-button {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    margin-bottom: 21.6px;
+    /* 2vh */
+    gap: 21.6px;
+    /* 2vh */
+    width: 30%;
+    box-sizing: border-box;
+    min-height: 21.6px;
+    /* 2vh */
+}
+
+.back-icon {
+    width: 80%;
+    height: 80%;
+    flex: 0 0 34.56px;
+    /* 3.2vh */
+}
+
+.back-text {
+    display: inline-block;
+    white-space: nowrap;
+    line-height: 1.3;
+    font-size: 32.4px;
+    /* 3vh */
+    transform-origin: left center;
+    will-change: transform;
+    overflow: visible;
+    padding: 5.4px 0;
+    /* 0.5vh 0 */
+}
+
+/* Task bar */
+.task-bar {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    bottom: 0;
+    width: 100%;
+    height: 91.8px;
+    /* 8.5vh */
+    background-color: var(--green);
+    border-radius: 19.2px 19.2px 0 0;
+    /* 1vw 1vw 0 0 */
+    box-shadow:
+        inset 5.76px 5.76px 0 #F1FFC4,
+        /* 0.3vw */
+        inset -5.76px -5.76px 0 #4BCA8C;
+    /* -0.3vw */
+}
+
+/* Start button + text */
+.start-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--dark);
+    margin-left: 28.8px;
+    /* 1.5vw */
+    padding-left: 9.6px;
+    /* 0.5vw */
+    padding-right: 9.6px;
+    /* 0.5vw */
+    height: 59.4px;
+    /* 5.5vh */
+    width: 153.6px;
+    /* 8vw */
+    border-radius: 5.76px;
+    /* 0.3vw */
+    box-shadow:
+        inset 3.84px 3.84px 0 #2B9FB7,
+        /* 0.2vw */
+        inset -3.84px -3.84px 0 #04212E;
+    /* -0.2vw */
+}
+
+.start-text {
+    font-family: 'Windows95', sans-serif;
+    font-size: 32.4px;
+    /* 3vh */
+    color: var(--yellow);
+    padding-left: 19.2px;
+    /* 1vw */
+}
+
+/* Program pill */
+.program-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--light);
+    margin-left: 19.2px;
+    /* 1vw */
+    height: 64.8px;
+    /* 6vh */
+    padding-left: 9.6px;
+    /* 0.5vw */
+    padding-right: 9.6px;
+    /* 0.5vw */
+    width: 307.2px;
+    /* 16vw */
+    border-radius: 5.76px;
+    /* 0.3vw */
+    box-shadow:
+        inset 3.84px 3.84px 0 #D7B685,
+        /* 0.2vw */
+        inset -3.84px -3.84px 0 #FFFFFF;
+    /* -0.2vw */
+}
+
+.program-text {
+    font-family: 'Windows95', sans-serif;
+    font-size: 27px;
+    /* 2.5vh */
+    color: #000000;
+    padding-left: 19.2px;
+    /* 1vw */
+}
+
+/* Language buttons (kept “light” style as in your source) */
+.language-buttons button {
+    border: none;
+    padding: 9.6px 19.2px;
+    /* 0.5vw 1vw */
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--light);
+    height: 64.8px;
+    /* 6vh */
+    width: 192px;
+    /* 10vw */
+    border-radius: 5.76px;
+    /* 0.3vw */
+    font-family: 'Windows95', sans-serif;
+    font-size: 32.4px;
+    /* 3vh */
+    color: #000000;
+    box-shadow:
+        inset 3.84px 3.84px 0 #D7B685,
+        /* 0.2vw */
+        inset -3.84px -3.84px 0 #FFFFFF;
+    /* -0.2vw */
+}
+
+/* Battery icon */
+.battery-icon {
+    position: absolute;
+    right: 38.4px;
+    /* 2vw */
+    height: 70.2px;
+    /* 6.5vh */
+    width: auto;
+    justify-content: center;
+}

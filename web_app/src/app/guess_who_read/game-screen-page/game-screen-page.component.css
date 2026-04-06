@@ -1,0 +1,319 @@
+/* game-screen-page.component.css */
+
+.screen-container {
+    /* Fixed resolution for 94.5cm x 53cm display */
+    width: 1920px;
+    height: 1080px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    transform-origin: top left;
+}
+
+.screen-container.lang-th {
+    font-family: 'IBMPlexSansThai', sans-serif;
+}
+
+.screen-container.lang-en {
+    font-family: 'BoldPixels', sans-serif;
+}
+
+.game-screen {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.background-asset {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    position: relative;
+    width: 100%;
+    padding: 2rem;
+}
+
+/* Countdown timer */
+.countdown-timer {
+    position: absolute;
+    top: 90px;
+    left: 600px;
+    transform: translateX(-50%);
+    font-size: 180px;
+    font-weight: bold;
+    color: #1e3a5f;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+.screen-container.lang-en .countdown-timer {
+    top: 120px;
+    left: 610px;
+    font-size: 220px;
+}
+
+/* Round indicator */
+.round-indicator {
+    position: absolute;
+    top: 150px;
+    right: 127px;
+    font-size: 80px;
+    font-weight: bold;
+    color: #1e3a5f;
+    padding: 10px 20px;
+    z-index: 10;
+}
+
+.screen-container.lang-th .round-indicator {
+    right: 300px;
+}
+
+.screen-container.lang-en .round-indicator {
+    top: 170px;
+    right: 260px;
+    font-size: 93px;
+
+}
+
+/* Main green display screen */
+.cassette-container {
+    width: 420px;
+    height: 247px;
+    background-color: blue;
+    position: absolute;
+    left: 85px;
+    bottom: 85px;
+    overflow: hidden;
+    display: flex;
+    /* align-items: center; */
+    justify-content: flex-start;
+    padding-left: 20px;
+    z-index: 5;
+}
+
+/* Screen content */
+.stat-container {
+    right: 488px;
+    top: -50px;
+    width: 500px;
+    height: 100px;
+    position: absolute;
+    text-align: left;
+    z-index: 10;
+    position: relative;
+    color: #1e3a5f;
+}
+
+.stats-text {
+    color: #1e3a5f;
+    font-size: 40px;
+    font-weight: bold;
+    margin: 8px 0;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    line-height: 45px;
+}
+
+.stats-text.lang-th {
+    color: #1e3a5f;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 8px 0;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.screen-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 1rem 0;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.screen-text {
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin: 0;
+    opacity: 0.9;
+}
+
+/* Rotating wheels */
+.wheels-container {
+    position: absolute;
+    left: 640px;
+    bottom: 320px;
+    display: flex;
+}
+
+.wheel {
+
+    width: 210px;
+    height: 210px;
+    animation: rotate 2s linear infinite;
+}
+
+.wheel.paused {
+    animation-play-state: paused;
+}
+
+.wheel.wheel-left.wheel-one {
+    position: absolute;
+    left: 85px;
+    bottom: -80px;
+}
+
+.wheel.wheel-left.wheel-two {
+    position: absolute;
+    right: 160px;
+    bottom: -80px;
+}
+
+.wheel::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle, #2d5a52 0%, #1a3d33 100%);
+    border-radius: 50%;
+    border: 2px solid #0f2d26;
+}
+
+.wheel::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    border: 2px dashed #2d5a52;
+    border-radius: 50%;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+
+/* .wheel-right {
+    animation-direction: reverse;
+    animation-duration: 1.5s;
+} */
+
+/* Answer buttons container */
+.answers-container {
+    position: absolute;
+    right: 105px;
+    top: 305px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 10;
+}
+
+.answer-btn-container {
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 700px;
+    height: 112px;
+}
+
+.answer-btn-container.correct {
+    animation: correctFlash 0.7s ease;
+}
+
+.answer-btn-container.incorrect {
+    animation: incorrectShake 0.7s ease;
+}
+
+.button-asset {
+    width: 100%;
+    height: 130%;
+    object-fit: contain;
+    transition: all 0.3s ease;
+}
+
+.button-text {
+    margin-top: 18px;
+    position: absolute;
+    width: 650px;
+    height: 90px;
+    left: 20px;
+    /* top: 13.5px; */
+    text-align: center;
+    font-size: 45px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    /* pointer-events: none; */
+    z-index: 15;
+    white-space: nowrap;
+    max-width: 1000px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.screen-container.lang-en .button-text {
+    top: 28px;
+    /* Adjust this value until it looks centered */
+}
+
+.screen-container.lang-th .button-text {
+    top: 13.5px;
+    /* Keep original for Thai */
+}
+
+@keyframes correctFlash {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.3);
+    }
+}
+
+@keyframes incorrectShake {
+
+    0%,
+    100% {
+        transform: scale(1.3) translateX(0);
+    }
+
+    25% {
+        transform: scale(1.3)translateX(-10px);
+    }
+
+    75% {
+        transform: scale(1.3) translateX(10px);
+    }
+}

@@ -1,0 +1,216 @@
+.puzzle-container {
+    /* Fixed resolution for 94.5cm x 53cm display */
+    width: 1920px;
+    height: 1080px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    transform-origin: top left;
+
+}
+
+.puzzle-container.lang-th {
+    font-family: 'IBMPlexSansThai', sans-serif;
+}
+
+.puzzle-container.lang-en {
+    font-family: 'BoldPixels', sans-serif;
+}
+
+
+.game-screen {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.background-asset {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.content {
+    text-align: center;
+    z-index: 2;
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* pointer-events: none; */
+}
+
+.title {
+    font-weight: 700;
+    color: #1e3a5f;
+    text-align: center;
+}
+
+.title.lang-th {
+    margin-top: -45px;
+    font-size: 65px;
+    margin-bottom: 35px;
+}
+
+.title.lang-en {
+    margin-top: -35px;
+    font-size: 80px;
+    margin-bottom: 53px;
+}
+
+
+.answer-box {
+    /* padding: 1rem 2rem; */
+    margin-left: 15px;
+    min-height: 150px;
+    width: 1220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* margin-top: .rem; */
+    margin-bottom: 50px;
+    position: relative;
+}
+
+.answer-text {
+    font-size: 65px;
+    font-weight: 700;
+    color: #1e3a5f;
+    letter-spacing: 0.1em;
+    font-family: 'BoldPixels', sans-serif;
+}
+
+.character-count-box {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    font-size: 40px;
+    font-weight: 500;
+    color: var(--blue);
+    opacity: 0.8;
+    font-family: 'BoldPixels', sans-serif;
+
+}
+
+.alphabet-grid {
+    /* margin-top: 1rem; */
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 1rem;
+    margin-bottom: 30px;
+    width: 1300px;
+}
+
+.alphabet-grid-2 {
+    display: grid;
+    transform: TranslateX(47px);
+    grid-template-columns: repeat(13, 1fr);
+    gap: 1rem;
+    margin-bottom: 53px;
+    width: 1300px;
+}
+
+.letter-btn {
+    /* Make letters bright red */
+
+    width: 80px;
+    height: 70px;
+    font-size: 70px;
+    color: #1e3a5f;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'BoldPixels', sans-serif;
+}
+
+/* .letter-btn:hover:not(:disabled) {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+} */
+/* 
+.letter-btn:disabled,
+.letter-btn.used {
+    background: #94a3b8;
+    color: #64748b;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+} */
+
+.action-buttons {
+    display: flex;
+    margin-top: 1rem;
+    /* gap: 4rem;
+    /* margin-top: auto; */
+    margin-bottom: 7.5rem;
+    justify-content: center;
+}
+
+.action-btn {
+    /* padding: 0.5rem 2rem; */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 58px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #1e3a5f;
+    transition: all 0.2s ease;
+}
+
+.action-btn.lowercase {
+    width: 370px;
+    height: 100px;
+    position: fixed;
+    left: 175px;
+    text-align: center;
+    justify-content: center;
+}
+
+.action-btn.delete {
+    width: 270px;
+    height: 100px;
+    position: fixed;
+    left: 630px;
+}
+
+.action-btn.space {
+
+    width: 200px;
+    height: 100px;
+    position: fixed;
+    left: 1080px;
+}
+
+.action-btn.confirm {
+
+    width: 300px;
+    height: 100px;
+    position: fixed;
+    left: 1420px;
+}
+
+
+.language-container {
+    width: 1000px;
+    position: absolute;
+    left: 221px;
+    bottom: -1px;
+}

@@ -1,0 +1,30 @@
+<div class="countdown-container full-screen-tap" (click)="goToLeaderboard()">
+    <div class="countdown-screen">
+        <!-- Background (use your asset) -->
+        <img src="../../../assets/images/guess_who_read/countdown-background.svg" alt="" class="background-asset">
+
+        <div class="countdown-content">
+            <h1 class="countdown-title">GUESS WHO</h1>
+            <h1 class="countdown-title">READ IT?</h1>
+            <h2 class="countdown-subtitle">!! REVEAL AT 7 PM !!</h2>
+
+            <div class="countdown-timer">
+                <div class="time-block-hours">
+                    <div class="time-number">{{ hours }}</div>
+                    <div class="time-label">HOURS</div>
+                </div>
+                <div class="time-block-minutes">
+                    <div class="time-number">{{ minutes }}</div>
+                    <div class="time-label">MINUTES</div>
+                </div>
+                <div class="time-block-seconds">
+                    <div class="time-number">{{ seconds }}</div>
+                    <div class="time-label">SECONDS</div>
+                </div>
+            </div>
+
+            <img class="circle-container" src="../../../assets/images/guess_who_read/circle.svg">
+            <p class="countdown-text">SET YOUR ALARMS</p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,17 @@
+services:
+  api:
+    build: ./server
+    env_file: ./server/.env
+    volumes:
+      - ./server/data:/data
+    environment:
+      - DATABASE_PATH=/data/viewtiltouch.sqlite
+      - UPLOAD_DIR=/data/uploads
+    ports: ["8080:8080"]
+    restart: unless-stopped
+
+  web:
+    build: ./web_app
+    ports: ["8081:8081"]
+    depends_on: [api]
+    restart: unless-stopped

@@ -1,0 +1,8 @@
+<div class="language-buttons">
+    <button (click)="set('en')" class="language-btn english" [class.active]="lang.lang === 'en'">
+        {{ lang.texts['english'] }}
+    </button>
+    <button (click)="set('th')" class="language-btn thai" [class.active]="lang.lang === 'th'">
+        {{ lang.texts['thai'] }}
+    </button>
+</div>

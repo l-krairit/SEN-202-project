@@ -1,0 +1,37 @@
+@font-face {
+    font-family: 'BoldPixels';
+    src: url('assets/fonts/BoldPixels/BoldPixels.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Windows95';
+    src: url('/assets/fonts/Windows95/W95FA.otf') format('opentype');
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IBMPlexSansThai';
+    src: url('assets/fonts/IBMPlexSansThai/IBMPlexSansThai-SemiBold.ttf') format('opentype');
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IBMPlexSansThai_Bold';
+    src: url('assets/fonts/IBMPlexSansThai/IBMPlexSansThai-Bold.ttf') format('opentype');
+    font-style: normal;
+    font-display: swap;
+}
+
+
+:root {
+    --green: #82FABF;
+    --light: #F1F4E7;
+    --dark: #03374E;
+    --blue: #068099;
+    --brown: #D7B685;
+    --yellow: #CED453;
+}

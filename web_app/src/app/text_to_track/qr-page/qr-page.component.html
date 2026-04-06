@@ -1,0 +1,9 @@
+<div class="screen-container">
+    <button class="close-button" (click)="navigateToInfo()" aria-label="Close QR">
+        <img src="assets/images/text_to_track/close.svg" alt="Close" width="80" height="80" />
+    </button>
+
+    <div class="qr-code-container">
+        <qrcode [qrdata]="url()" [width]="200" [errorCorrectionLevel]="'M'"></qrcode>
+    </div>
+</div>

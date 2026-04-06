@@ -1,0 +1,241 @@
+<div class="wrap">
+    <header class="header">
+        <div class="brand">ADMIN PANEL <span class="spark">✦</span></div>
+
+        <nav class="tabs">
+            <button class="tab" [class.active]="activeTab === 'gwr'" (click)="activeTab = 'gwr'">Guess who read
+                it?</button>
+            <button class="tab" [class.active]="activeTab === 'ttt'" (click)="activeTab = 'ttt'">Text-To-Track</button>
+        </nav>
+
+        <button class="add-btn" (click)="activeTab === 'ttt' ? openTttModal('add') : openVoiceModal('add')">
+            <span class="plus">✚</span>{{ activeTab === 'gwr' ? 'Add Voice' : 'Add Folder' }}
+        </button>
+    </header>
+
+    <!-- TAB: Guess who read it? -->
+    <section *ngIf="activeTab === 'gwr'">
+        <h2 class="section-title">Guess Who Read It?</h2>
+        <div class="grid">
+            <div class="card" *ngFor="let v of voices">
+                <div class="card-head">
+                    <div class="title"><span>{{ v.displayName }}</span></div>
+                    <div class="actions">
+                        <button class="icon-btn" (click)="openVoiceModal('edit', v)">
+                            <img class="icon edit" src="assets/images/admin/edit.svg" alt="edit">
+                        </button>
+                        <button class="icon-btn danger" [disabled]="deletingAudioId === v.id" (click)="confirmDeleteVoice(v)"
+                            aria-label="Delete voice" title="Delete voice">
+                            <img class="icon trash" src="assets/images/admin/delete.svg" alt="delete" />
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kv"><span class="k">ID:</span><span class="v">{{ v.id }}</span></div>
+                <div class="kv"><span class="k">TH_name:</span><span class="v">{{ v.thName }}</span></div>
+
+                <div class="footer">
+                    <button class="test-btn" [class.playing]="isPlaying(v.id)"
+                        [disabled]="currentlyPlaying && !isPlaying(v.id)" (click)="testVoice(v.id)">
+                        <span *ngIf="!isPlaying(v.id)">🔊 Test voice</span>
+                        <span *ngIf="isPlaying(v.id)">⏸️ Stop</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB: Text-To-Track -->
+    <section *ngIf="activeTab === 'ttt'">
+        <h2 class="section-title">Text-To-Track</h2>
+        <div class="grid">
+            <div class="card" *ngFor="let f of folders">
+                <div class="card-head">
+                    <div class="title">{{ f.title }}</div>
+                    <div class="actions">
+                        <button class="icon-btn" (click)="openTttModal('edit', f)">
+                            <img class="icon edit" src="assets/images/admin/edit.svg" alt="edit">
+                        </button>
+                        <button class="icon-btn danger" [disabled]="deletingFolderId === f.id" (click)="confirmDeleteFolder(f)"
+                            aria-label="Delete folder" title="Delete folder">
+                            <img class="icon trash" src="assets/images/admin/delete.svg" alt="delete">
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kv"><span class="k">ID:</span><span class="v">{{ f.id }}</span></div>
+                <div class="kv"><span class="k">TH_title:</span><span class="v">{{ f.thTitle }}</span></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Text-To-Track Modal (backdrop click does not close) -->
+<div class="modal-overlay" *ngIf="showTttModal">
+    <div class="modal-box" role="dialog" aria-modal="true">
+        <div class="modal-header">
+            <h3>{{ tttModalMode === 'edit' ? 'Edit Text-To-Track' : 'Add Text-To-Track' }}</h3>
+            <button class="close-btn" (click)="closeTttModal()">×</button>
+        </div>
+
+        <form #tttNgForm="ngForm" (ngSubmit)="tttModalMode === 'edit' ? updateFolder() : addNewFolder()" novalidate>
+            <div class="modal-body">
+                <label>Title</label>
+                <input type="text" name="title" [(ngModel)]="tttForm.title" #tttTitle="ngModel" required
+                    [class.invalid]="tttTriedSubmit && tttTitle.invalid" placeholder="Title" />
+
+                <label>Title in Thai</label>
+                <input type="text" name="thTitle" [(ngModel)]="tttForm.thTitle" #tttThTitle="ngModel" required
+                    [class.invalid]="tttTriedSubmit && tttThTitle.invalid" placeholder="ชื่อเรื่อง" />
+
+                <label class="label-block">Title definition</label>
+                <div class="definition-group">
+                    <div class="def-col">
+                        <label>English</label>
+                        <textarea name="definitionEn" [(ngModel)]="tttForm.definitionEn" #tttDefEn="ngModel" required
+                            rows="3" [class.invalid]="tttTriedSubmit && tttDefEn.invalid"></textarea>
+                    </div>
+                    <div class="def-col">
+                        <label>Thai</label>
+                        <textarea name="definitionTh" [(ngModel)]="tttForm.definitionTh" #tttDefTh="ngModel" required
+                            rows="3" [class.invalid]="tttTriedSubmit && tttDefTh.invalid"></textarea>
+                    </div>
+                </div>
+
+                <label class="label-block">Import Picture</label>
+                <div class="upload-box" [class.active]="tttForm.imageFile" (click)="imageInput.click()">
+                    <ng-container *ngIf="tttForm.imageFile; else showExistingOrEmpty">
+                        <img *ngIf="previewImageUrl" [src]="previewImageUrl" alt="Preview" class="uploaded-preview">
+                        <div class="upload-text small">Click to replace</div>
+                    </ng-container>
+
+                    <ng-template #showExistingOrEmpty>
+                        <ng-container *ngIf="existingImageUrl; else noImage">
+                            <img [src]="existingImageUrl" alt="Current" class="uploaded-preview">
+                            <div class="upload-text small">Click to replace</div>
+                        </ng-container>
+                        <ng-template #noImage>
+                            <div class="upload-text">
+                                <span class="upload-icon">⬆</span>
+                                Click to upload image or drag and drop
+                            </div>
+                        </ng-template>
+                    </ng-template>
+                </div>
+                <input #imageInput type="file" accept="image/*" (change)="onTttImageSelected($event)"
+                    style="display:none;">
+
+                <label>Import Music link to gen QR code</label>
+                <input type="url" name="musicLink" [(ngModel)]="tttForm.musicLink" #tttLink="ngModel" required pattern="https?://.+"
+                    [class.invalid]="tttTriedSubmit && (tttLink.invalid || !isMusicLinkValid())" placeholder="https://..." />
+            </div>
+
+            <div class="modal-footer">
+                <button class="add-btn" type="submit">
+                    <span class="plus" *ngIf="tttModalMode !== 'edit'">✚</span>
+                    {{ tttModalMode === 'edit' ? 'Change' : 'Add Folder' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Guess-Who-Read (Voice) Modal (backdrop click does not close) -->
+<div class="modal-overlay" *ngIf="showVoiceModal">
+    <div class="modal-box wide" role="dialog" aria-modal="true">
+        <div class="modal-header">
+            <h3>{{ voiceModalMode === 'edit' ? 'Edit Voice' : 'Add New Voice' }}</h3>
+            <button class="close-btn" (click)="closeVoiceModal()">×</button>
+        </div>
+
+        <form #voiceNgForm="ngForm" (ngSubmit)="voiceModalMode === 'edit' ? updateVoice() : addNewVoice()" novalidate>
+            <div class="modal-body">
+                <label>Voice Name English</label>
+                <input type="text" name="enName" [(ngModel)]="voiceForm.enName" #vEnName="ngModel" required
+                    [class.invalid]="voiceTriedSubmit && vEnName.invalid" placeholder="First Last Name" />
+
+                <label>Voice Name Thai</label>
+                <input type="text" name="thName" [(ngModel)]="voiceForm.thName" #vThName="ngModel" required
+                    [class.invalid]="voiceTriedSubmit && vThName.invalid" placeholder="ชื่อจริง" />
+
+                <label class="label-block">Answer choices</label>
+                <div class="choices-quad">
+                    <!-- Choice 1 -->
+                    <div class="choice">
+                        <div class="choice-title">Choice 1</div>
+                        <input type="text" name="en1" [(ngModel)]="voiceForm.en1" #vEn1="ngModel" required
+                            [class.invalid]="voiceTriedSubmit && vEn1.invalid" placeholder="English" />
+                        <input type="text" name="th1" [(ngModel)]="voiceForm.th1" #vTh1="ngModel" required
+                            [class.invalid]="voiceTriedSubmit && vTh1.invalid" placeholder="ไทย" />
+                    </div>
+                
+                    <!-- Choice 2 -->
+                    <div class="choice">
+                        <div class="choice-title">Choice 2</div>
+                        <input type="text" name="en2" [(ngModel)]="voiceForm.en2" #vEn2="ngModel" required
+                            [class.invalid]="voiceTriedSubmit && vEn2.invalid" placeholder="English" />
+                        <input type="text" name="th2" [(ngModel)]="voiceForm.th2" #vTh2="ngModel" required
+                            [class.invalid]="voiceTriedSubmit && vTh2.invalid" placeholder="ไทย" />
+                    </div>
+                
+                    <!-- Choice 3 -->
+                    <div class="choice">
+                        <div class="choice-title">Choice 3</div>
+                        <input type="text" name="en3" [(ngModel)]="voiceForm.en3" #vEn3="ngModel" required
+                            [class.invalid]="voiceTriedSubmit && vEn3.invalid" placeholder="English" />
+                        <input type="text" name="th3" [(ngModel)]="voiceForm.th3" #vTh3="ngModel" required
+                            [class.invalid]="voiceTriedSubmit && vTh3.invalid" placeholder="ไทย" />
+                    </div>
+                
+                    <!-- Choice 4 -->
+                    <div class="choice">
+                        <div class="choice-title">Choice 4</div>
+                        <input type="text" name="en4" [(ngModel)]="voiceForm.en4" #vEn4="ngModel" required
+                            [class.invalid]="voiceTriedSubmit && vEn4.invalid" placeholder="English" />
+                        <input type="text" name="th4" [(ngModel)]="voiceForm.th4" #vTh4="ngModel" required
+                            [class.invalid]="voiceTriedSubmit && vTh4.invalid" placeholder="ไทย" />
+                    </div>
+                </div>
+
+            <label class="label-block">Import Voice Audio</label>
+            <div class="upload-box" [class.active]="voiceForm.audioFile" (click)="voiceFile.click()">
+                <ng-container *ngIf="voiceForm.audioFile; else showExistingOrEmpty">
+                    <audio *ngIf="previewAudioUrl" [src]="previewAudioUrl" controls></audio>
+                    <div class="upload-text small">Click to replace</div>
+                </ng-container>
+            
+                <ng-template #showExistingOrEmpty>
+                    <ng-container *ngIf="existingAudioUrl; else noAudio">
+                        <audio [src]="existingAudioUrl" controls></audio>
+                        <div class="upload-text small">Click to replace</div>
+                    </ng-container>
+                    <ng-template #noAudio>
+                        <div class="upload-text">
+                            <span class="upload-icon">⬆</span>
+                            Click to upload voice audio or drag and drop
+                        </div>
+                    </ng-template>
+                </ng-template>
+            </div>
+            <input #voiceFile type="file" accept="audio/*" (change)="onVoiceFileSelected($event)" style="display:none;">
+                
+                <!-- 🔊 Preview existing audio only when editing -->
+                <ng-container *ngIf="!voiceForm.audioFile && existingAudioUrl">
+                    <div style="margin-top: 10px;">
+                        <label>Current Audio Preview:</label>
+                        <audio [src]="existingAudioUrl" controls></audio>
+                    </div>
+                </ng-container>
+
+
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="add-btn" type="submit">
+                    {{ voiceModalMode === 'edit' ? 'Change' : 'Add Voice' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

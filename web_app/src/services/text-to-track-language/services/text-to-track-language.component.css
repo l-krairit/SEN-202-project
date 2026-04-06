@@ -1,0 +1,38 @@
+.language-buttons {
+    display: flex;
+    gap: 19.2px;
+    /* 1vw */
+    margin-left: 650px;
+    align-items: center;
+}
+
+/* Match start button design */
+.language-buttons button,
+.language-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 59.4px;
+    /* 5.5vh (same as start-button) */
+    width: 192px;
+    /* 10vw */
+    border: none;
+    border-radius: 5.76px;
+    /* 0.3vw */
+    cursor: pointer;
+    font-family: 'Windows95', sans-serif;
+    font-size: 32.4px;
+    /* 3vh */
+    color: var(--yellow);
+    background-color: var(--dark);
+    box-shadow:
+        inset 3.84px 3.84px 0 #2B9FB7,
+        /* 0.2vw */
+        inset -3.84px -3.84px 0 #04212E;
+    /* -0.2vw */
+    padding: 0 9.6px;
+}
+
+:lang(th) {
+    font-family: 'Windows95', sans-serif;
+}

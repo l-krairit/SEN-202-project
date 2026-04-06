@@ -1,0 +1,59 @@
+<div class="puzzle-container" [class]="getLanguageClass()">
+    <div class="game-screen">
+        <!-- Background -->
+        <img src="../../../assets/images/guess_who_read/name_background.svg" alt="" class="background-asset">
+
+        <!-- Main content -->
+        <div class="content">
+            <!-- Title -->
+            <h1 class="title" [class]="getLanguageClass()">{{ languageService.translate('enterName.title') }}</h1>
+
+            <!-- Answer display -->
+            <div class="answer-box">
+                <div class="answer-text">{{ getDisplayName() || 'Your Name' }}</div>
+                <div class="character-count-box">{{ getCharacterCount() }}</div>
+            </div>
+
+
+            <!-- Alphabet grid -->
+            <div class="alphabet-grid">
+                @for (letter of alphabet_1; track letter) {
+                <div class="letter-btn" (click)="selectLetter(letter)">
+                    {{ getLetterKeyboard(letter) }}
+                </div>
+                }
+            </div>
+            <div class="alphabet-grid-2">
+                @for (letter of alphabet_2; track letter) {
+                <div class="letter-btn" (click)="selectLetter(letter)">
+                    {{ getLetterKeyboard(letter) }}
+                </div>
+                }
+            </div>
+
+            <!-- Action buttons -->
+            <div class="action-buttons">
+                <div class="action-btn lowercase" (click)="toggleCase()">
+                    {{ isLowercase() ? languageService.translate('enterName.uppercase') :
+                    languageService.translate('enterName.lowercase') }}
+                </div>
+
+                <div class="action-btn delete" (click)="deleteLetter()">
+                    {{ languageService.translate('enterName.delete') }}
+                </div>
+
+                <div class="action-btn space" (click)="addSpace()">
+                    {{ languageService.translate('enterName.space') }}
+                </div>
+
+                <div class="action-btn confirm" (click)="confirmAnswer()">
+                    {{ languageService.translate('enterName.confirm') }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Language selector -->
+        <app-guess-who-language-selector class="language-container"></app-guess-who-language-selector>
+
+    </div>
+</div>

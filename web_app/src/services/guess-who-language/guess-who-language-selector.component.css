@@ -1,0 +1,68 @@
+.language-selector {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    color: #1e3a5f;
+    z-index: 10;
+    pointer-events: auto;
+    text-align: left;
+}
+
+.language-selector.lang-th {
+    font-family: 'IBMPlexSansThai', sans-serif;
+    font-size: 40px;
+    bottom: 4.5rem;
+    left: -4rem;
+}
+
+.language-selector.lang-en {
+    font-family: 'BoldPixels', sans-serif;
+    font-size: 50px;
+    bottom: 5rem;
+    left: -3.5rem;
+}
+
+.language-label {
+    font-weight: 600;
+}
+
+.language-options {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.language-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+}
+
+.triangle {
+    font-size: 2rem;
+    color: #1e3a5f;
+    font-weight: bold;
+    opacity: 0;
+    visibility: hidden;
+    width: 30px;
+    /* Fixed width to prevent layout shift */
+}
+
+.triangle.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.language-text {
+    font-weight: 600;
+    cursor: pointer;
+    padding: 1rem 1rem;
+    /* border-radius: 4px; */
+}
+
+.language-text.active {
+    color: #1e3a5f;
+    font-weight: 700;
+}

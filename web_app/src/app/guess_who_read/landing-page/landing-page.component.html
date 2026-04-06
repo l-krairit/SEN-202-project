@@ -1,0 +1,23 @@
+<div class="landing-container" [class]="getLanguageClass()">
+    <div class="game-screen">
+        <!-- Your Figma background - place the exported image in src/assets/ -->
+        <img src="../../../assets/images/guess_who_read/landing_background.svg" alt="" class="background-asset">
+
+        <!-- Main content -->
+        <div class="power-company-container">Powered By Sonar AudioBook</div>
+        <div class="content">
+            <h1 class="main-title">
+                {{ languageService.translate('landing.title') }}
+            </h1>
+
+            <div class="subtitle-container" (click)="onStartGame()">
+                <div class="subtitle">
+                    {{ languageService.translate('landing.subtitle') }}
+                </div>
+                <img src="../../../assets/images/guess_who_read/music_note.svg" alt="" class="music-note">
+                <img src="../../../assets/images/guess_who_read/circle.svg" alt="" class="subtitle-circle">
+            </div>
+            <app-guess-who-language-selector class="language-container"></app-guess-who-language-selector>
+        </div>
+    </div>
+</div>

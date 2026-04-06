@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>ViewTilTouch</title>
+  <base href="/">
+
+  <!-- Enhanced viewport settings for kiosk mode -->
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #000;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      position: fixed;
+      overscroll-behavior: none;
+    }
+
+    * {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    app-root {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <app-root></app-root>
+
+  <script>
+    // --- Comprehensive zoom prevention for kiosk mode ---
+
+    // Disable right-click (desktop only)
+    document.addEventListener('contextmenu', e => {
+      if (!('ontouchstart' in window)) e.preventDefault();
+    });
+
+    // Prevent zoom via Ctrl/Cmd + wheel
+    document.addEventListener('wheel', e => {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    }, { passive: false });
+
+    // Prevent zoom keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && ['=', '+', '-', '0', '_'].includes(e.key)) {
+        e.preventDefault();
+      }
+      // Also prevent F11 fullscreen toggle if desired
+      if (e.key === 'F11') {
+        e.preventDefault();
+      }
+    });
+
+    // Prevent pinch-zoom gestures (iOS Safari)
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
+
+    // Prevent multi-touch pinch zoom (Android/iOS)
+    let lastTouchDistance = 0;
+    document.addEventListener('touchstart', e => {
+      if (e.touches.length > 1) {
+        e.preventDefault();
+        lastTouchDistance = getTouchDistance(e.touches);
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchmove', e => {
+      if (e.touches.length > 1) {
+        e.preventDefault();
+        const currentDistance = getTouchDistance(e.touches);
+        // Detect if pinching
+        if (Math.abs(currentDistance - lastTouchDistance) > 10) {
+          e.preventDefault();
+        }
+        lastTouchDistance = currentDistance;
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchend', e => {
+      lastTouchDistance = 0;
+    });
+
+    // Helper function to calculate distance between two touch points
+    function getTouchDistance(touches) {
+      if (touches.length < 2) return 0;
+      const dx = touches[0].pageX - touches[1].pageX;
+      const dy = touches[0].pageY - touches[1].pageY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    // Prevent double-tap zoom (additional layer)
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', e => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    // Auto-enter fullscreen on load (kiosk style)
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => { });
+        } else if (document.documentElement.webkitRequestFullscreen) {
+          document.documentElement.webkitRequestFullscreen().catch(() => { });
+        }
+      }, 100);
+    });
+
+    // Hidden corner tap exit: tap top-left corner 5 times within 3 seconds
+    let tapCount = 0;
+    let tapTimer;
+    const CORNER_SIZE = 100; // 100x100px corner area
+    const REQUIRED_TAPS = 5;
+    const TAP_TIMEOUT = 3000; // 3 seconds to complete sequence
+
+    function handleCornerTap(e) {
+      let x, y;
+
+      // Get coordinates from either mouse or touch event
+      if (e.type.startsWith('touch')) {
+        if (e.touches.length > 0) {
+          x = e.touches[0].clientX;
+          y = e.touches[0].clientY;
+        } else if (e.changedTouches.length > 0) {
+          x = e.changedTouches[0].clientX;
+          y = e.changedTouches[0].clientY;
+        } else {
+          return;
+        }
+      } else {
+        x = e.clientX;
+        y = e.clientY;
+      }
+
+      // Check if tap is in top-left corner
+      if (x <= CORNER_SIZE && y <= CORNER_SIZE) {
+        tapCount++;
+
+        // Clear existing timer and start new one
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => {
+          tapCount = 0; // Reset if user takes too long
+        }, TAP_TIMEOUT);
+
+        // Check if required taps reached
+        if (tapCount >= REQUIRED_TAPS) {
+          tapCount = 0;
+          clearTimeout(tapTimer);
+
+          // Exit fullscreen
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            if (document.exitFullscreen) {
+              document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            }
+
+            // Optional: Show confirmation
+            setTimeout(() => {
+              alert('Fullscreen mode exited.');
+            }, 100);
+          }
+        }
+      } else {
+        // Reset if tap outside corner
+        tapCount = 0;
+        clearTimeout(tapTimer);
+      }
+    }
+
+    // Listen for both mouse and touch events
+    window.addEventListener('click', handleCornerTap);
+    window.addEventListener('touchend', handleCornerTap);
+
+    // Force reset zoom level periodically (nuclear option for stubborn devices)
+    setInterval(() => {
+      const viewport = document.querySelector('meta[name=viewport]');
+      if (viewport) {
+        viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no');
+      }
+    }, 1000);
+  </script>
+</body>
+
+</html>
+
+<!---
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>ViewTilTouch</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+
+<body> <app-root></app-root> </body>
+
+</html>
+--->

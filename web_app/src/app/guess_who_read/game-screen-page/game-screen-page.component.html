@@ -1,0 +1,62 @@
+<!-- game-screen-page.component.html -->
+<div class="screen-container" [class]="getLanguageClass()">
+    <div class="game-screen">
+        <!-- Background -->
+        <img src="../../../assets/images/guess_who_read/game_background.svg" alt="" class="background-asset">
+
+        <!-- Countdown timer -->
+        <div class="countdown-timer">{{ countdown }}</div>
+
+        <!-- Round indicator -->
+        <div class="round-indicator">{{ languageService.translate('game.round')}} {{ currentRound + 1 }}</div>
+
+        <!-- Game stats panel -->
+        <!-- <div class="cassette-container"> -->
+        <div class="screen-content">
+            <div class="stat-container">
+                <div class="stats-text">{{ languageService.translate('game.correct') }} {{ gameStats.correct }}/{{
+                    gameStats.totalQuestion }}</div>
+                <div class="stats-text">{{ languageService.translate('game.time') }} {{
+                    formatTime(gameStats.totalTime)
+                    }}</div>
+                <div class="stats-text">{{ languageService.translate('game.score') }} {{ gameStats.totalScore }}
+                </div>
+            </div>
+            <!-- Rotating wheels -->
+            <div class="wheels-container">
+                <img src="../../../assets/images/guess_who_read/cassette_wheel.svg" alt="Rotating wheel"
+                    class="wheel wheel-left wheel-one" [class.paused]="answerSelected || countdown === 0">
+                <img src="../../../assets/images/guess_who_read/cassette_wheel.svg" alt="Rotating wheel"
+                    class="wheel wheel-left wheel-two" [class.paused]="answerSelected || countdown === 0">
+            </div>
+        </div>
+        <!-- </div> -->
+
+        <!-- Answer buttons -->
+        <div class="answers-container">
+            <div *ngFor="let choice of currentQuestion?.choices; let i = index" class="answer-btn-container"
+                [class.correct]="selectedAnswer === i && selectedAnswer === currentQuestion?.correct_index"
+                [class.incorrect]="selectedAnswer === i && selectedAnswer !== currentQuestion?.correct_index"
+                (click)="!answerSelected && selectAnswer(i)">
+
+                <!-- Default button state -->
+                <img *ngIf="selectedAnswer !== i" src="../../../assets/images/guess_who_read/game_button.svg"
+                    alt="Answer button" class="button-asset">
+
+                <!-- Correct button state -->
+                <img *ngIf="selectedAnswer === i && selectedAnswer === currentQuestion?.correct_index"
+                    src="../../../assets/images/guess_who_read/game_button_correct.svg" alt="Correct answer"
+                    class="button-asset">
+
+                <!-- Incorrect button state -->
+                <img *ngIf="selectedAnswer === i && selectedAnswer !== currentQuestion?.correct_index"
+                    src="../../../assets/images/guess_who_read/game_button_wrong.svg" alt="Incorrect answer"
+                    class="button-asset">
+
+
+                <!-- Button text overlay -->
+                <div class="button-text">{{ i + 1 }}. {{ choice }}</div>
+            </div>
+        </div>
+    </div>
+</div>

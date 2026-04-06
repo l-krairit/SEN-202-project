@@ -1,0 +1,26 @@
+<div class="instructions-container" [class]="getLanguageClass()">
+    <div class="game-screen">
+        <!-- Background -->
+        <img src="../../../assets/images/guess_who_read/instruction_background.svg" alt="" class="background-asset">
+
+        <!-- Main content -->
+        <div class="content">
+            <!-- Title -->
+            <h1 class="title" [class]="getLanguageClass()">{{ languageService.translate('instruction.title') }}</h1>
+
+            <!-- Instructions display area -->
+            <div class="instructions-box">
+                <div class="instructions-content">
+                    <!-- Add your game instructions here -->
+                    <p [class]="getLanguageClass()">{{ languageService.translate('instruction.content') }}</p>
+                </div>
+            </div>
+
+            <!-- Start button -->
+            <div class="start-btn" (click)="startGame()">
+                {{ languageService.translate('instruction.start') }}
+            </div>
+        </div>
+        <app-guess-who-language-selector class="language-container"></app-guess-who-language-selector>
+    </div>
+</div>

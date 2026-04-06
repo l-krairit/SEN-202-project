@@ -1,0 +1,469 @@
+/* ===== Base / Global ===== */
+:host {
+    display: block;
+    padding: 24px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+:host,
+:host * {
+    font-family: inherit !important;
+    box-sizing: border-box;
+}
+
+/* ===== Page Wrap ===== */
+.wrap {
+    background: linear-gradient(180deg, #6ad0b4 0%, #5eb1a2 60%, #59a496 100%);
+    min-height: 100dvh;
+    padding: 24px;
+}
+
+/* ===== Header / Tabs / CTA ===== */
+.header {
+    background: #ffffffcc;
+    border: 2px solid #a9e3d3;
+    border-radius: 16px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand {
+    font-weight: 900;
+    letter-spacing: .02em;
+    font-size: 28px;
+    color: #0e3d34;
+    text-shadow: 0 2px 0 #bde9dc;
+}
+
+.spark {
+    margin-left: 8px;
+    color: #ffd86a;
+}
+
+.tabs {
+    display: flex;
+    gap: 12px;
+}
+
+.tab {
+    border: 2px solid #1a564b;
+    background: #f8ffbd;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .15);
+}
+
+.tab.active {
+    background: #fffb73;
+    transform: translateY(-1px);
+}
+
+.add-btn {
+    justify-self: end;
+    border: 2px solid #145c52;
+    background: #c8f4e7;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.plus {
+    font-size: 18px;
+}
+
+/* ===== Sections / Cards ===== */
+.section-title {
+    margin: 18px 6px 12px;
+    color: #0f3c30;
+    font-size: 26px;
+    font-weight: 900;
+}
+
+.grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.card {
+    background: #eef7f2;
+    border: 2px solid #b6d9c9;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .1);
+}
+
+.card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.kv {
+    font-size: 14px;
+    margin: 2px 0;
+}
+
+.k {
+    color: #4a6b5e;
+    font-weight: 600;
+    margin-right: 6px;
+}
+
+.v {
+    color: #1d2b27;
+}
+
+.footer {
+    margin-top: 10px;
+}
+
+.test-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid #86c0a9;
+    background: #dff3ea;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.icon-btn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 2px solid #b6d9c9;
+    background: #fff;
+    border-radius: 8px;
+    margin-left: 6px;
+    cursor: pointer;
+}
+
+.icon-btn.danger {
+    border-color: #f2b5b5;
+    background: #fff5f5;
+}
+
+.placeholder {
+    border: 2px dashed #bfe6db;
+    background: #f4fffc;
+    border-radius: 12px;
+    padding: 28px;
+    color: #285a50;
+    font-weight: 600;
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    border-radius: 2px;
+}
+
+/* ===== Modals (shared) ===== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, .5);
+    display: grid;
+    place-items: center;
+    padding: 12px;
+}
+
+/* Modal as a column layout: header + scrollable body + footer */
+.modal-box {
+    background: #fdfef5;
+    border-radius: 12px;
+    width: min(720px, 100%);
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* keep rounded corners */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, .3);
+    animation: fadeIn .18s ease-in-out;
+    padding:20px;
+}
+
+.modal-box.wide {
+    width: min(860px, 100%);
+    max-height: 100%
+}
+
+
+/* Header & footer stay fixed; body scrolls */
+.modal-header,
+.modal-footer {
+    padding: 16px 18px;
+    background: #fffef1;
+    flex: 0 0 auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid #ece7c4;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.modal-footer {
+    border-top: 1.5px solid #ece7c4;
+    text-align: center;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: #fffef1;
+}
+
+.modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 18px 12px;
+}
+
+
+/* Inputs / labels */
+.modal-body label {
+    display: block;
+    font-weight: 600;
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+
+.label-block {
+    font-size: 16px;
+}
+
+.modal-body input,
+.modal-body textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #cfd6cf;
+    font-size: 14px;
+    background: #fff;
+}
+
+/* Two-column groups (collapse on mobile) */
+.definition-group,
+.choices-grid,
+.pair-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+}
+
+
+/* Pair-grid field styling */
+.field label {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.field input,
+.field textarea,
+.pair-grid input,
+.pair-grid textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d9d9df;
+    border-radius: 8px;
+    outline: none;
+    font: inherit;
+}
+
+.field input:focus,
+.pair-grid input:focus {
+    border-color: #7aa6ff;
+    box-shadow: 0 0 0 3px rgba(122, 166, 255, .2);
+}
+
+.upload-box {
+    border: 2px dashed #c9c9d4;
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease, transform .08s ease;
+    background: #fafafe;
+    text-align: center;
+    position: relative;
+    max-height: 40vh;
+    overflow: auto;
+}
+
+.upload-box:hover {
+    border-color: #7aa6ff;
+    background-color: #f2f6ff;
+    transform: translateY(-1px);
+}
+
+.upload-box.active {
+    border-style: solid;
+    border-color: #7aa6ff;
+    background: #f6f9ff;
+}
+
+/* Remove the old .upload-box.file selector since we're unifying the styling */
+.upload-text {
+    color: #666;
+    font-weight: 500;
+}
+
+.upload-text.small {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    opacity: .8;
+}
+
+.upload-icon {
+    display: block;
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+}
+
+.uploaded-preview {
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+    max-height: 20px;
+    object-fit: contain;
+    border-radius: 6px;
+    display: block;
+}
+
+/* Audio element styling in upload box */
+.upload-box audio {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+/* Footer CTA */
+.modal-footer .add-btn {
+    background: #0097a7;
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: auto;
+}
+
+/* Close button */
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Validation */
+.error {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #c13d3d;
+}
+
+.modal-body input.ng-invalid.ng-touched,
+.modal-body textarea.ng-invalid.ng-touched,
+.modal-body input.invalid,
+.modal-body textarea.invalid {
+    border-color: #e28a8a;
+    background: #fff7f7;
+}
+
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Quad layout for answer choices */
+.choices-quad {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(160px, 1fr));
+    gap: 14px 16px;
+    margin-top: 8px;
+}
+
+.choice {
+    background: #fff;
+    border: 1px solid #d9d9df;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.choice-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+    color: #173c36;
+}
+
+/* Inputs inside each choice: English on top, Thai below */
+.choice input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cfd6cf;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.choice input+input {
+    margin-top: 8px;
+    /* space between EN and TH inputs */
+}
+
+.choice input:focus {
+    border-color: #7aa6ff;
+    box-shadow: 0 0 0 3px rgba(122, 166, 255, .2);
+    outline: none;
+}
+
+/* Reuse your invalid styles */
+.modal-body input.invalid {
+    border-color: #e28a8a;
+    background: #fff7f7;
+}

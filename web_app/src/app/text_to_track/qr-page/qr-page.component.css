@@ -1,0 +1,33 @@
+.screen-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    align-content: center;
+    justify-content: center;
+    border: 3.84px solid black;
+    /* 0.2vw */
+    transform-origin: top left;
+}
+
+/* Close button */
+.close-button {
+    position: absolute;
+    top: 108px;
+    /* 10vh */
+    right: 96px;
+    /* 5vw */
+    cursor: pointer;
+}
+
+/* Centered QR code */
+.qr-code-container {
+    position: absolute;
+    top: 540px;
+    /* 50% of 1080 */
+    left: 960px;
+    /* 50% of 1920 */
+    transform: translate(-50%, -50%);
+}

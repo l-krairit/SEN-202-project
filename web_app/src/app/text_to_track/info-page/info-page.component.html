@@ -1,0 +1,53 @@
+<div class="screen-container">
+    <div class="window-container">
+        <div class="top-bar-win-container">
+            <img class="title-icon" src="assets/images/text_to_track/title-icon.svg" alt="Text-To-Track Logo">
+            <div class="title">Text-To-Track</div>
+            <div class="window-buttons">
+                <div class="win-button minimize"></div>
+                <div class="win-button maximize"></div>
+                <div class="win-button close"></div>
+            </div>
+        </div>
+        <div class="middle-win-container">
+            <div class="back-button" (click)="navigateToDirectory()">
+                <img class="back-icon" src="assets/images/text_to_track/arrow.svg" alt="Back Icon">
+                <div class="back-text">{{lang.t('back')}}</div>
+            </div>
+            <div class="info-container">
+                <div class="mount">
+                    <img *ngIf="imgSrc()" class="info-image" [src]="imgSrc()" (error)="onImageError()" alt="">
+                </div>
+                <div class="info-details">
+                    <div class="info-top-row">
+                        <div class="info-title">{{ name() }}</div>
+                        <button class="qr-button" type="button" (click)="navigateToQR()">
+                            <img class="qr-icon" src="assets/images/text_to_track/qr.svg" alt="QR Icon" width="80%"
+                                height="80%">
+                            <div class="qr-text">{{ lang.t('link') }}</div>
+                        </button>
+                    </div>
+                    <div class="info-bottom-row">
+                        <div class="info-description">
+                            {{ desc() }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="task-bar">
+        <div class="start-button">
+            <img class="start-icon" src="assets/images/text_to_track/start.svg" alt="Start Menu Icon" width="30%"
+                height="70%">
+            <div class="start-text">Start</div>
+        </div>
+        <div class="program-button">
+            <img class="program-icon" src="assets/images/text_to_track/program.svg" alt="Text-To-Track Icon" width="20%"
+                height="70%">
+            <div class="program-text">Sonar AudioBooks</div>
+        </div>
+        <tt-language></tt-language>
+        <img class="battery-icon" src="assets/images/text_to_track/battery.svg" alt="Battery">
+    </div>
+</div>

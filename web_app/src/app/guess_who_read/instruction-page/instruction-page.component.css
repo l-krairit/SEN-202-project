@@ -1,0 +1,130 @@
+.instructions-container {
+  /* Fixed resolution for 94.5cm x 53cm display */
+  width: 1920px;
+  height: 1080px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  transform-origin: top left;
+}
+
+.instructions-container.lang-th {
+  font-family: 'IBMPlexSansThai', sans-serif;
+}
+
+.instructions-container.lang-en {
+  font-family: 'BoldPixels', sans-serif;
+}
+
+
+.game-screen {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.background-asset {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+  position: relative;
+  /* padding-top: 1rem; */
+}
+
+.title {
+  padding-top: 123px;
+  color: #1e3a5f;
+  text-align: center;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.title.lang-th {
+  font-size: 65px;
+  margin-bottom: 33px;
+}
+
+.title.lang-en {
+  font-size: 80px;
+  margin-bottom: 56px;
+}
+
+.instructions-box {
+  width: 1300px;
+  height: 420px;
+}
+
+.instructions-content {
+  width: 100%;
+  height: 100%;
+  padding-left: 2rem;
+  display: flex;
+  direction: column;
+  align-items: left;
+  justify-content: left;
+  text-align: left;
+}
+
+.instructions-content p {
+  color: #1e3a5f;
+  margin: 0;
+  white-space: pre-line;
+}
+
+.instructions-content p.lang-en {
+  font-size: 60px;
+  line-height: 75px;
+
+}
+
+.instructions-content p.lang-th {
+  font-size: 50px;
+  line-height: 67px;
+}
+
+.start-btn {
+  position: absolute;
+  display: flex;
+  width: 500px;
+  height: 100px;
+  align-items: center;
+  justify-content: center;
+  font-size: 65px;
+  font-weight: 700;
+  color: #1e3a5f;
+  cursor: pointer;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+  /* box-shadow: 0 6px 16px rgba(34, 197, 94, 0.3); */
+  left: 425px;
+  bottom: 230px;
+}
+
+/* .start-btn:hover {
+  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+} */
+
+.language-container {
+  width: 1000px;
+  position: absolute;
+  left: 221px;
+  bottom: -1px;
+}
