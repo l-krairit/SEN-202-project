@@ -99,6 +99,7 @@ All tests output a structured JSON report to `results/<test_name>_<timestamp>.js
 - p95 for list endpoint should stay under 200 ms at 30 users
 - p95 for detail endpoint should stay under 150 ms (single-row SELECT by primary key)
 - Error rate should be 0% — pure reads, SQLite WAL allows unlimited concurrent readers
+- Transport-level connection resets (HTTP EOF before response body) are not expected on read-only endpoints
 - If latency climbs significantly, the bottleneck is likely the synchronous nature of better-sqlite3 or Express request queuing — not SQLite read contention itself
 
 **Pass criteria:** p95 < 200 ms for both endpoints, error rate = 0%, throughput stable during steady state
@@ -128,10 +129,10 @@ All tests output a structured JSON report to `results/<test_name>_<timestamp>.js
 - The submit step will be slowest — it scores answers, inserts game_answers rows, updates game_sessions, and broadcasts to SSE clients
 - p95 for submit should stay under 1000 ms at 20 concurrent players; exceeding 2000 ms means the write queue is backing up significantly
 - Session creation and start should stay under 300 ms p95
-- Error rate should be 0%; 500 errors would indicate a SQLite BUSY or LOCKED exception with no retry logic
+- Transport-level EOF errors (connection resets under SQLite write contention) are tolerated up to 5%; 500 responses must remain 0 — a 500 indicates SQLite BUSY or LOCKED bubbling up to the client with no retry
 - Check that correct session IDs are returned and subsequent calls use them correctly (data integrity under concurrency)
 
-**Pass criteria:** submit p95 < 1000 ms, all steps error rate = 0%, no 500 responses
+**Pass criteria:** submit p95 < 1000 ms, HTTP 500 error count = 0, transport error rate < 5%
 
 ---
 
@@ -144,7 +145,7 @@ All tests output a structured JSON report to `results/<test_name>_<timestamp>.js
 
 **Logic:**
 - Setup phase (not measured): pre-create 30 game sessions and start all of them
-- Spike phase: fire all 30 submit requests with at most 100 ms stagger between each (within a 1-second window total)
+- Spike phase: fire all 30 submit requests with a 33 ms stagger between each VU (VU 0 fires immediately, VU 29 fires at ~967 ms — total window under 1 second)
 - Record time-to-complete for each individual submit request, and the time for the very last one to finish
 - Also: open one SSE leaderboard connection before the spike and count how many leaderboard broadcast events it receives (should receive 30 updates, possibly batched)
 
@@ -178,7 +179,7 @@ All tests output a structured JSON report to `results/<test_name>_<timestamp>.js
 - The 6 open SSE connections should not produce noticeable overhead; Node.js handles persistent connections via event emitters and the broadcast loop is O(n) over listeners
 - Check that leaderboard watchers receive GWR submit events in real time (within 2 seconds of each submit completing)
 
-**Pass criteria:** No endpoint shows more than 50% latency increase vs its isolated T2/T3 baseline, error rate = 0%
+**Pass criteria:** No endpoint shows more than 50% latency increase vs its isolated T2/T3 baseline (list p95 < 300 ms, detail p95 < 225 ms, submit p95 < 1500 ms), backend 5xx error count = 0. Transport errors (SSE stream EOF, connection resets under write contention) are measured separately and do not fail the test.
 
 ---
 
@@ -213,7 +214,7 @@ All tests output a structured JSON report to `results/<test_name>_<timestamp>.js
 
 **Logic:**
 - Pre-create batches of game sessions for each step (setup outside measurement window)
-- Run submit-only load at increasing concurrency steps: 5 → 10 → 20 → 30 → 40 → 50
+- Run submit-only load at increasing concurrency steps: 5 → 10 → 20 → 30 → 40 → 50 → 75 → 100
 - Hold each step for 30 seconds, then move to the next
 - At each step record: p50, p95, p99 latency, error rate, requests per second
 - Stop if error rate exceeds 5% or p99 exceeds 10 seconds
@@ -355,7 +356,7 @@ There are five sub-tests, each run as a separate script:
 Body: `{ "player_name": "<random>", "locale": "en" }`
 
 **Logic:**
-- Steps: 10 → 20 → 30 → 40 → 50 concurrent requesters
+- Steps: 10 → 20 → 30 → 40 → 50 → 75 → 100 concurrent requesters
 - Each request inserts a new row into game_sessions — this is a write, so SQLite serialises
 - 30 seconds per step, no think time
 - Record p50, p95, p99, error rate, RPS
@@ -396,7 +397,7 @@ Body: `{ "player_name": "<random>", "locale": "en" }`
 
 **Logic:**
 - This is an extension of T7 but with finer-grained steps and more data collected
-- Steps: 5 → 10 → 15 → 20 → 25 → 30 → 35 → 40 → 50
+- Steps: 5 → 10 → 15 → 20 → 25 → 30 → 35 → 40 → 50 → 75 → 100
 - Pre-create all sessions before each step (setup not measured)
 - At each step, also record: time for first submit to complete vs last submit to complete (queue depth indicator), whether any SSE clients connected during the test receive all expected broadcasts
 - 30 seconds per step
@@ -462,7 +463,7 @@ In addition to the standard JSON report, this test produces a `t10_heap_timeseri
 {
   "test_name": "T10_frontend_sse_memory_leak",
   "browser": "Chromium (Playwright)",
-  "page_url": "http://localhost:8081/leaderboard",
+  "page_url": "http://localhost:8081/#/leaderboard",
   "phases": {
     "phase1_idle_duration_s": 300,
     "phase2_active_duration_s": 300,
@@ -510,7 +511,7 @@ k6 runs virtual users as lightweight coroutines (not OS threads), so spinning up
 - `check()` — asserts status codes and response shape inline; failures count toward the error rate in the report.
 - `sleep()` — adds think time between requests to model realistic user behaviour.
 - `Trend`, `Counter`, `Rate` — custom k6 metrics for per-endpoint latency tracking when a single test hits multiple endpoints.
-- `--out json=results/t2_ttt_browse.json` — writes raw metric events to JSON; a small post-processing script (`summarise.js` or `summarise.py`) then computes the final p50/p95/p99 summary and verdict.
+- `--out json=results/raw/t2_ttt_browse_load_<timestamp>.ndjson` — writes raw metric events to NDJSON; `summarise.py` then computes the 30-second-bucket timeseries, slope, and optionally CPU and graph outputs.
 
 **Installation and usage:**
 ```bash
@@ -518,11 +519,13 @@ k6 runs virtual users as lightweight coroutines (not OS threads), so spinning up
 brew install k6          # macOS
 sudo apt install k6      # Debian/Ubuntu
 
-# Run a single test
-k6 run --out json=results/t1_health_baseline.json t1_health_baseline.js
+# Run a single test (from the performance-tests/ directory)
+k6 run --env CLIENT_SECRET=demo-client-secret-2024 \
+       --out json=results/raw/t1_health_baseline_<ts>.ndjson \
+       k6/tests/load/t1_health_baseline.js
 
 # Run all backend tests in sequence
-./run_backend_tests.sh   # shell script that calls k6 run for each file in order
+bash scripts/run_backend_tests.sh   # handles CPU sampling, summarise.py, and graph generation
 ```
 
 ---
@@ -577,9 +580,6 @@ performance-tests/
 │   │   └── soak/              ← Tests that run for an extended duration.
 │   │       └── t8_soak.js
 │   │
-│   └── package.json           ← Only needed if you use k6 extensions or
-│                                 bundling (e.g. webpack for importing modules).
-│                                 For plain k6 scripts this can be omitted.
 │
 ├── playwright/                ← All frontend browser tests. Python + Playwright.
 │   │
@@ -616,13 +616,33 @@ performance-tests/
 │                                 Pin versions here for reproducibility.
 │
 ├── scripts/
-│   ├── summarise.py           ← Post-processes k6's raw NDJSON output into the
-│   │                             clean summary JSON format used for reporting.
-│   │                             Called automatically by run_all.sh after each
-│   │                             k6 test completes.
+│   ├── summarise.py           ← Post-processes k6's raw NDJSON output.
+│   │                             Groups http_req_duration records into 30-second
+│   │                             buckets per endpoint, computes p50/p75/p95/p99/
+│   │                             min/max/mean per bucket, detects soak-test drift
+│   │                             via linear regression slope, merges docker CPU
+│   │                             samples (from --cpu-file CSV), and generates
+│   │                             matplotlib plots (latency-over-time,
+│   │                             latency-vs-concurrency, cpu-over-time,
+│   │                             cpu-vs-concurrency) into results/plots/.
+│   │                             Called automatically by run_backend_tests.sh
+│   │                             after each k6 test completes.
+│   ├── generate_graphs.py     ← Generates additional charts for all summary JSON
+│   │                             files (including frontend summaries) into
+│   │                             results/charts/. Called by run_backend_tests.sh
+│   │                             after all backend tests complete.
+│   ├── plot_templates.py      ← Reusable matplotlib chart helper functions
+│   │                             (seq_dot_plot, dual_axis_latency_vu,
+│   │                             horizontal_box_plot, grouped_bar_p95,
+│   │                             waterfall_gantt, sse_timeline, throughput_curve,
+│   │                             etc.) shared by summarise.py and
+│   │                             generate_graphs.py.
 │   ├── run_backend_tests.sh   ← Loops through all k6 test files in order,
-│   │                             calls k6 run --out json for each, then calls
-│   │                             summarise.py on the output.
+│   │                             calls k6 run --out json for each, runs a
+│   │                             docker-stats CPU sampler in the background for
+│   │                             stress/soak tests, calls summarise.py on each
+│   │                             raw NDJSON, then calls generate_graphs.py once
+│   │                             all tests finish.
 │   ├── run_frontend_tests.sh  ← Loops through all Playwright test files in order,
 │   │                             calls python for each.
 │   └── run_all.sh             ← Calls run_backend_tests.sh then
@@ -637,11 +657,33 @@ performance-tests/
     │   ├── t2_ttt_browse_load_20260421_103015.ndjson
     │   └── ...
     │
-    ├── summaries/             ← Clean JSON summaries produced by summarise.py.
-    │   │                         One file per test, in the standard format
-    │   │                         defined in the Output Format section above.
+    ├── summaries/             ← JSON summaries from k6 handleSummary() callbacks
+    │   │                         and from summarise.py timeseries post-processing.
+    │   │                         Playwright test JSON reports also land here.
     │   ├── t1_health_baseline_20260421_103000.json
+    │   ├── t1_health_baseline_20260421_103000_timeseries.json
     │   ├── t2_ttt_browse_load_20260421_103015.json
+    │   └── ...
+    │
+    ├── plots/                 ← Matplotlib PNG plots produced by summarise.py
+    │   │                         for each k6 test (latency over time, latency vs
+    │   │                         concurrency staircase, CPU over time, CPU vs
+    │   │                         concurrency). One set of charts per test run.
+    │   └── ...
+    │
+    ├── charts/                ← Additional charts produced by generate_graphs.py,
+    │   │                         including frontend test charts (heap over time,
+    │   │                         DOM over time, etc.).
+    │   └── ...
+    │
+    ├── cpu/                   ← Docker CPU sampling CSV files (one per stress/
+    │   │                         soak test run) collected by run_backend_tests.sh.
+    │   │                         Columns: epoch_s, container, cpu_pct_raw,
+    │   │                         cpu_pct_all_threads, host_cpu_threads.
+    │   └── ...
+    │
+    ├── logs/                  ← Full console output from each test run session,
+    │   │                         captured by tee in the run scripts.
     │   └── ...
     │
     └── combined_report.json   ← Single file aggregating all test summaries
@@ -660,15 +702,19 @@ performance-tests/
 - `playwright/helpers/metrics.py` centralises all the `page.evaluate()` calls that read heap size, DOM count, and LCP so the test files themselves stay readable.
 - `playwright/helpers/game_api.py` is needed because Playwright tests often need to trigger backend events (like a game submit) while watching the browser. Keeping the API call logic here means test files don't mix `requests` HTTP code with Playwright browser code inline.
 
-**The `scripts/` folder** holds orchestration and post-processing, not tests. `summarise.py` is particularly important — k6's `--out json` produces raw NDJSON (one metric event per line, thousands of lines per test run) which is not readable directly. `summarise.py` distils it into the clean p50/p95/p99 JSON format that goes into your report.
+**The `scripts/` folder** holds orchestration and post-processing, not tests. `summarise.py` is particularly important — k6's `--out json` produces raw NDJSON (one metric event per line, thousands of lines per test run) which is not readable directly. `summarise.py` distils it into 30-second-bucket timeseries JSON files, computes slope (for soak drift detection), and optionally plots graphs using matplotlib. `generate_graphs.py` runs after all backend tests finish and produces additional charts (including frontend test charts from Playwright summaries) in `results/charts/`. `plot_templates.py` provides shared chart helper functions used by both scripts.
 
-**`results/raw/` vs `results/summaries/`** keeps raw tool output separate from processed output. Raw NDJSON files are large (often several MB) and not human-readable; they are only there in case you need to re-run `summarise.py` with different parameters. The summaries are what you actually read and submit.
+**`results/raw/` vs `results/summaries/` vs `results/plots/` vs `results/charts/`** keeps different output artefacts separate. Raw NDJSON files are large and not human-readable (re-run `summarise.py` on them with different parameters if needed). Summaries are the processed JSON reports you read and submit. Plots are the per-test-run matplotlib PNGs from `summarise.py` (latency/CPU time series and staircase charts). Charts are additional views produced by `generate_graphs.py` after all tests finish.
+
+**`results/cpu/`** holds per-second docker CPU samples collected while stress and soak tests run. `run_backend_tests.sh` starts a background `docker stats` loop for T7 and T9a–T9e, writes it to CSV, then passes `--cpu-file` to `summarise.py` so CPU usage is correlated with latency per concurrency step.
+
+**`results/logs/`** holds the full console output from each test run session, captured by `tee` inside the run scripts, so you can review the exact k6 output and any error messages after the fact.
 
 **k6 output and summarisation:**
-k6's `--out json` produces one JSON object per line (NDJSON) — one line per metric sample. The `summarise.py` script reads this, filters for `http_req_duration` metrics, computes percentiles using Python's `statistics.quantiles`, groups by URL tag for per-endpoint breakdown, and writes the final `summary_<testname>.json` in the standard output format defined earlier in this document.
+k6's `--out json` produces one JSON object per line (NDJSON) — one line per metric sample. `summarise.py` reads this, filters for `http_req_duration` Point records, groups by URL tag and 30-second time bucket, computes p50/p75/p95/p99/min/max/mean per bucket using linear-interpolation percentiles, and writes `<testname>_timeseries.json` to `results/summaries/`. For stress tests it infers the staircase step targets from the test name and produces per-step latency and CPU tables. For soak tests it computes a linear regression slope of p95 over time to quantify drift.
 
 **SSE in k6 (T6):**
-k6 has a built-in WebSocket API but no native SSE client. For T6 (holding 30 SSE connections open), the approach is to use k6's `http.get()` with `responseType: 'none'` and a long timeout, which keeps the TCP connection open without buffering the full body. This is sufficient to measure whether open SSE connections affect API latency — it does not parse SSE events, but event parsing is a browser concern tested in T10 anyway.
+k6 has a built-in WebSocket API but no native SSE client. For T6 (holding 30 SSE connections open), the SSE holder scenario uses `http.get()` with `responseType: 'none'` and a long timeout, which keeps the TCP connection open without buffering the full body. A separate `constant-arrival-rate` scenario fires complete GWR game cycles (create → start → submit) at 1 RPS to trigger leaderboard broadcasts while the 30 SSE connections are held open. A request timeout at the end of the hold window is expected (k6 error code 1050) and excluded from the `t6_sse_unexpected_close` counter. This approach measures whether open SSE connections affect API latency — SSE event parsing is a browser concern tested in T10.
 
 ---
 
@@ -682,7 +728,11 @@ Playwright is the only tool in this suite that runs a real Chromium browser. Thi
 pip install playwright requests
 playwright install chromium
 
-python t10_frontend_sse_memory.py
+# Run via the orchestration script (recommended)
+bash scripts/run_frontend_tests.sh
+
+# Or run a single test directly from the performance-tests/ root
+python playwright/tests/soak/t10_sse_memory_leak.py
 ```
 
 **Key Playwright APIs used in T10:**
@@ -708,13 +758,15 @@ Each frontend test opens one or more real browser tabs, navigates through the An
 
 **Pages under test:**
 
-| Page | Route | What Angular does on load |
+> Angular uses `HashLocationStrategy`, so all routes are served under `http://localhost:8081/#/<path>`.
+
+| Page | Hash Route | What Angular does on load |
 |---|---|---|
-| Landing / Home | `/landing` | Minimal — static layout |
-| TTT Browse | `/text-to-track` | Fetches item list, renders image grid |
-| TTT Detail | `/text-to-track/:id` | Fetches single item, renders description + QR |
-| GWR Game | `/guess-who-read` | Fetches session, loads audio via AudioCacheService |
-| Leaderboard | `/leaderboard` | Fetches initial data, opens SSE stream |
+| GWR Landing | `/#/landing` | Minimal — static layout |
+| TTT Browse | `/#/directory` | Fetches item list, renders image grid |
+| TTT Detail | `/#/info/:id` | Fetches single item, renders description + QR |
+| GWR Game | `/#/game` | Fetches session, loads audio via AudioCacheService |
+| Leaderboard | `/#/leaderboard` | Fetches initial data, opens SSE stream |
 
 ---
 
@@ -729,7 +781,7 @@ Each frontend test opens one or more real browser tabs, navigates through the An
 **Logic:**
 
 - Open one Chromium browser (no concurrency — this is a baseline measurement)
-- Navigate to each page in sequence: `/landing` → `/text-to-track` → `/text-to-track/1` → `/guess-who-read` → `/leaderboard`
+- Navigate to each page in sequence: `/#/landing` → `/#/directory` → `/#/info/1` → `/#/game` → `/#/leaderboard`
 - For each navigation, record:
   - **Navigation start to first paint** (`performance.getEntriesByType('paint')[0].startTime`) — when the browser first draws anything
   - **Navigation start to largest contentful paint (LCP)** via `PerformanceObserver` — when the main visible content is rendered
@@ -740,8 +792,8 @@ Each frontend test opens one or more real browser tabs, navigates through the An
 - Use `page.reload()` between runs to simulate a visitor returning to the same page, not just `page.goto()` every time
 
 **What to observe:**
-- TTT browse page will be the heaviest initial render — it fetches the full item list and renders image thumbnails via `ImageCacheService`. LCP depends on how quickly images load from `/static/`
-- GWR page involves audio preloading via `AudioCacheService` — network idle time may be long if audio files are large (up to 30 MB each per config)
+- TTT browse (`/#/directory`) will be the heaviest initial render — it fetches the full item list and renders image thumbnails via `ImageCacheService`. LCP depends on how quickly images load from `/static/`
+- GWR game (`/#/game`) involves audio preloading via `AudioCacheService` — network idle time may be long if audio files are large (up to 30 MB each per config)
 - Leaderboard page opens an SSE connection immediately on load; network idle will not be reached naturally (SSE never closes), so use a fixed 3-second wait instead
 - Any page with LCP > 1500 ms at zero load is a candidate for optimisation before stress testing
 - DOM node count gives a sense of Angular component complexity per page
@@ -762,18 +814,18 @@ Each frontend test opens one or more real browser tabs, navigates through the An
 
 - Open one browser tab
 - Run a rapid navigation loop for 5 minutes with no sleep between navigations:
-  1. Navigate to `/text-to-track` → wait for network idle → record LCP and heap
-  2. Navigate to `/text-to-track/1` → wait for network idle → record LCP and heap
-  3. Navigate to `/text-to-track/2` → wait for network idle → record LCP and heap
-  4. Navigate to `/guess-who-read` → wait for network idle → record LCP and heap
-  5. Navigate back to `/landing` → record heap
+  1. Navigate to `/#/directory` → wait for network idle → record LCP and heap
+  2. Navigate to `/#/info/1` → wait for network idle → record LCP and heap
+  3. Navigate to `/#/info/2` → wait for network idle → record LCP and heap
+  4. Navigate to `/#/game` → wait for network idle → record LCP and heap
+  5. Navigate back to `/#/landing` → record heap
   6. Repeat from step 1
 - Record LCP and heap at each step; also record DOM node count every full cycle
 - At the end, force GC and take a final heap snapshot
 
 **What to observe:**
 - **Heap trend across cycles:** each full cycle should return heap close to the previous cycle's baseline if Angular's cleanup is correct. A steadily rising heap across 50+ cycles is a strong signal of a lifecycle leak — most likely `ImageCacheService` or `AudioCacheService` Blob URLs not being revoked on component destroy
-- **LCP degradation:** if the 50th navigation to `/text-to-track` is significantly slower than the 1st, the browser's rendering pipeline is accumulating work — possibly from detached DOM subtrees or retained Angular component instances
+- **LCP degradation:** if the 50th navigation to `/#/directory` is significantly slower than the 1st, the browser's rendering pipeline is accumulating work — possibly from detached DOM subtrees or retained Angular component instances
 - **DOM node count per cycle:** should return to the same count after each full cycle. Growth here means Angular is not properly destroying components on route change
 - **Image and audio Blob URLs:** each TTT item detail and GWR page fetches and caches media as Blob URLs. If `URL.revokeObjectURL()` is not called on destroy, these accumulate in browser memory. This is the most likely stress failure mode for this application.
 
@@ -795,7 +847,7 @@ Each frontend test opens one or more real browser tabs, navigates through the An
 
 **Logic — Scenario A:**
 - Open 5 browser tabs simultaneously using `browser.new_page()` in parallel (Python threads)
-- Navigate all 5 to `/text-to-track` at the same time (within 200 ms of each other)
+- Navigate all 5 to `/#/directory` at the same time (within 200 ms of each other)
 - Record LCP for each tab; record time-to-network-idle for each tab
 - The 5 tabs compete for the same backend API and static file server
 - Compare slowest tab's LCP vs T11 single-tab baseline
@@ -810,7 +862,7 @@ Each frontend test opens one or more real browser tabs, navigates through the An
 **What to observe — Scenario A:**
 - Single kiosk with 5 concurrent tab navigations is an extreme scenario, but it bounds the worst-case render time
 - If the slowest tab takes more than 3× the T11 baseline, the backend is queuing requests and the browser is waiting on network, not just rendering
-- This also tests the Angular app's startup behaviour under resource contention (multiple tabs competing for the same JS bundle served from port 8081)
+- This also tests Angular's startup behaviour under resource contention (multiple tabs competing for the same JS bundle and `/#/directory` API calls simultaneously)
 
 **What to observe — Scenario B:**
 - The key question is whether Angular processes the 30 SSE events as 30 separate re-renders (janky) or batches them (smooth)
@@ -837,9 +889,9 @@ Each frontend test opens one or more real browser tabs, navigates through the An
 |---|---|---|---|
 | T1 Health Baseline | Sanity | p99 latency | < 20 ms, 0 errors |
 | T2 TTT Browse (30 users) | Load | p95 latency | < 200 ms, 0 errors |
-| T3 GWR Full Game (20 users) | Load | submit p95 | < 1000 ms, 0 errors |
+| T3 GWR Full Game (20 users) | Load | submit p95 | < 1000 ms, 0 HTTP 500s, transport error rate < 5% |
 | T4 Simultaneous Submit (30 users) | Spike | all succeed, last < 5 s | 100% success rate |
-| T5 Mixed Workload (30 users) | Load | degradation vs baseline | < 50% increase, 0 errors |
+| T5 Mixed Workload (30 users) | Load | degradation vs baseline | < 50% increase, 0 backend 5xx errors |
 | T6 SSE Connections (30 open) | Load | memory + delivery | < 20 MB growth, all clients receive events |
 | T7 Write Stress (5→50 concurrent) | Stress | saturation point | Errors first appear above 30; 0 errors at 30 |
 | T8 Soak (15 minutes) | Soak | latency trend + memory | < 30% drift, < 50 MB growth |

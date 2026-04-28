@@ -1,6 +1,6 @@
 // T9c — GWR Session Creation Stress
 // Type: Stress
-// Staircase: 10 → 20 → 30 → 40 → 50 concurrent VUs (30s each), no think time.
+// Staircase: 10 → 20 → 30 → 40 → 50 → 75 → 100 concurrent VUs (30s each), no think time.
 // Each VU fires POST /session repeatedly. Checks for duplicate session IDs.
 // Pass criteria: 0 errors at 30 VUs, all session IDs unique, breaking point documented.
 
@@ -26,6 +26,8 @@ export const options = {
     { duration: '30s', target: 30 },
     { duration: '30s', target: 40 },
     { duration: '30s', target: 50 },
+    { duration: '30s', target: 75 },
+    { duration: '30s', target: 100 },
     { duration: '10s', target: 0 },
   ],
   thresholds: {
@@ -70,7 +72,7 @@ export function handleSummary(data) {
 
   const summary = buildSummary(
     'T9c_gwr_session_creation_stress',
-    { base_url: BASE_URL, stages: '10→20→30→40→50 VUs (30s each)', endpoint: 'POST /v1/guess-who-read/session' },
+    { base_url: BASE_URL, stages: '10→20→30→40→50→75→100 VUs (30s each)', endpoint: 'POST /v1/guess-who-read/session' },
     data,
     passed ? 'PASS' : 'FAIL',
     [

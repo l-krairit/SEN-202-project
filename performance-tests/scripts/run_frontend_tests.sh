@@ -116,4 +116,8 @@ else
 fi
 echo "Summaries:"
 ls -1t "${SUM_DIR}"/*.json 2>/dev/null | head -20 || echo "(none)"
+
+echo "Generating graphs for frontend summaries..."
+"${PYTHON3}" "${SCRIPT_DIR}/generate_graphs.py" || true
+
 echo "=================================================================="

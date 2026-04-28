@@ -1,6 +1,6 @@
 // T7 — SQLite Write Stress (Breaking Point)
 // Type: Stress
-// Staircase: 5 → 10 → 20 → 30 → 40 → 50 concurrent VUs (30s each).
+// Staircase: 5 → 10 → 20 → 30 → 40 → 50 → 75 → 100 concurrent VUs (30s each).
 // Each VU runs create→start (not measured) + submit (measured) per iteration.
 // Stops when error rate > 5% or p99 > 10s.
 // Pass criteria: 0 errors at 30 VUs; breaking point documented.
@@ -24,6 +24,8 @@ export const options = {
     { duration: '30s', target: 30 },
     { duration: '30s', target: 40 },
     { duration: '30s', target: 50 },
+    { duration: '30s', target: 75 },
+    { duration: '30s', target: 100 },
     { duration: '10s', target: 0 },
   ],
   thresholds: {
@@ -96,7 +98,7 @@ export function handleSummary(data) {
 
   const summary = buildSummary(
     'T7_write_stress',
-    { base_url: BASE_URL, stages: '5→10→20→30→40→50 VUs (30s each)', endpoint: 'POST /v1/guess-who-read/submit' },
+    { base_url: BASE_URL, stages: '5→10→20→30→40→50→75→100 VUs (30s each)', endpoint: 'POST /v1/guess-who-read/submit' },
     data,
     passed ? 'PASS' : 'FAIL',
     [

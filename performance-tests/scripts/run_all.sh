@@ -141,6 +141,10 @@ print(f'[aggregate] Combined report → {report_path}')
 print(f'[aggregate] Overall: {overall}  ({report["passed"]}/{report["total_tests"]} PASS)')
 PYEOF
 
+echo ""
+echo "▶  Phase 4: Generating graphs for all test summaries..."
+"${PYTHON3}" "${SCRIPT_DIR}/generate_graphs.py" || true
+
 END_TS="$(date -Iseconds)"
 
 echo ""

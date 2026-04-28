@@ -1,6 +1,6 @@
 // T9e — GWR Submit Stress (deep, extending T7)
 // Type: Stress
-// Finer steps: 5 → 10 → 15 → 20 → 25 → 30 → 35 → 40 → 50 VUs (30s each).
+// Finer steps: 5 → 10 → 15 → 20 → 25 → 30 → 35 → 40 → 50 → 75 → 100 VUs (30s each).
 // Records queue depth (gap between first-complete and last-complete per step).
 // Pass criteria: 0 errors at 30 VUs, queue depth < 5s at 30, breaking point above 30.
 
@@ -32,6 +32,8 @@ export const options = {
     { duration: '30s', target: 35 },
     { duration: '30s', target: 40 },
     { duration: '30s', target: 50 },
+    { duration: '30s', target: 75 },
+    { duration: '30s', target: 100 },
     { duration: '10s', target: 0 },
   ],
   thresholds: {
@@ -107,7 +109,7 @@ export function handleSummary(data) {
 
   const summary = buildSummary(
     'T9e_gwr_submit_stress_deep',
-    { base_url: BASE_URL, stages: '5→10→15→20→25→30→35→40→50 VUs (30s each)', endpoint: 'POST /v1/guess-who-read/submit' },
+    { base_url: BASE_URL, stages: '5→10→15→20→25→30→35→40→50→75→100 VUs (30s each)', endpoint: 'POST /v1/guess-who-read/submit' },
     data,
     passed ? 'PASS' : 'FAIL',
     [

@@ -37,6 +37,9 @@ sudo apt-get update && sudo apt-get install k6
 ```bash
 python3 -m pip install playwright requests
 python3 -m playwright install chromium
+
+# For stress-test graph generation (latency + CPU stair plots)
+python3 -m pip install matplotlib
 ```
 
 ---
@@ -82,9 +85,30 @@ All results are written to `results/`:
 ```
 results/
 ├── raw/         ← k6 raw NDJSON output (large; for post-processing)
+├── cpu/         ← Docker CPU samples during stress tests (CSV)
 ├── summaries/   ← Clean JSON summaries (one per test run)
+├── plots/       ← Generated stress graphs (PNG)
+├── graph_index.json ← Summary file to graph file mapping
 └── combined_report.json  ← All test summaries + overall verdict
 ```
+
+Stress-test timeseries summaries additionally include:
+
+- `stress_staircase.latency_by_concurrency`: p50/p95/p99 latency per staircase step
+- `stress_staircase.cpu_by_concurrency`: CPU average/max per staircase step (when CPU CSV is present)
+- `graphs.latency_vs_concurrency`: staircase latency plot path
+- `graphs.cpu_vs_concurrency`: staircase CPU plot path
+
+CPU note:
+
+- CPU is stored as percent of all host CPU threads (`cpu_pct_all_threads`), not per-thread percent.
+- Example: on an 8-thread host, a full single core is reported as ~12.5%.
+
+Graph coverage note:
+
+- Every test summary gets at least one graph in `results/plots/`.
+- Backend tests: latency-over-time (plus stress staircase latency/CPU where available).
+- Frontend soak/stress/spike tests: memory/DOM/nav/success graphs based on test purpose.
 
 ---
 
@@ -98,7 +122,7 @@ results/
 | T4 | k6 | Spike | 30 simultaneous submits |
 | T5 | k6 | Load | Mixed realistic workload |
 | T6 | k6 | Load | 30 SSE connections |
-| T7 | k6 | Stress | SQLite write stress 5→50 VUs |
+| T7 | k6 | Stress | SQLite write stress 5→100 VUs |
 | T8 | k6 | Soak | 15-minute stability |
 | T9a | k6 | Stress | TTT list breaking point |
 | T9b | k6 | Stress | TTT detail breaking point |
@@ -109,3 +133,5 @@ results/
 | T11 | Playwright | Load | Page load baseline |
 | T12 | Playwright | Stress | Rapid navigation stress |
 | T13 | Playwright | Spike | Cold-start + leaderboard burst |
+
+Note: stress staircases are configured to scale up to a maximum of 100 concurrent users where applicable.

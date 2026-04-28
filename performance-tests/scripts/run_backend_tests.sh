@@ -27,13 +27,14 @@ PERF_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 RAW_DIR="${PERF_ROOT}/results/raw"
 SUM_DIR="${PERF_ROOT}/results/summaries"
 LOG_DIR="${PERF_ROOT}/results/logs"
+CPU_DIR="${PERF_ROOT}/results/cpu"
 
 # k6 handleSummary in test files writes to a relative path like
 # results/summaries/*.json. Force cwd to PERF_ROOT so these writes succeed
 # even when this script is launched from another directory.
 cd "${PERF_ROOT}"
 
-mkdir -p "${RAW_DIR}" "${SUM_DIR}" "${LOG_DIR}"
+mkdir -p "${RAW_DIR}" "${SUM_DIR}" "${LOG_DIR}" "${CPU_DIR}"
 
 # ── Logging (tee to file + terminal) ─────────────────────────────────────────
 RUN_TS="$(date +%Y%m%d_%H%M%S)"
@@ -45,6 +46,7 @@ echo "SEN-202 Backend Performance Test Suite (k6)"
 echo "API base URL : ${BASE_URL:-http://localhost:8080}"
 echo "Results raw  : ${RAW_DIR}"
 echo "Results sums : ${SUM_DIR}"
+echo "Results CPU  : ${CPU_DIR}"
 echo "Log file     : ${LOG_FILE}"
 echo "=================================================================="
 
@@ -72,19 +74,53 @@ run_k6() {
   local ts
   ts="$(date +%Y%m%d_%H%M%S)"
   local raw_file="${RAW_DIR}/${label}_${ts}.ndjson"
+  local cpu_file="${CPU_DIR}/${label}_${ts}_cpu.csv"
+  local cpu_sampler_pid=""
+  local host_cpu_threads
+  host_cpu_threads="$(nproc 2>/dev/null || echo 1)"
 
   echo ""
   echo "── ${label} ────────────────────────────────────────────────────────────"
   echo "   $(date -Iseconds)"
+
+  # Capture docker CPU usage during stress tests to correlate latency vs load.
+  if [[ "${label}" == t7_* || "${label}" == t9* ]]; then
+    echo "epoch_s,container,cpu_pct_raw,cpu_pct_all_threads,host_cpu_threads" > "${cpu_file}"
+    (
+      while true; do
+        docker stats --no-stream --format '{{.Name}},{{.CPUPerc}}' 2>/dev/null \
+          | while IFS=',' read -r cname cpu; do
+              [[ -z "${cname}" ]] && continue
+              cpu_clean="${cpu%%%}"
+              cpu_all_threads="$(awk -v c="${cpu_clean}" -v n="${host_cpu_threads}" 'BEGIN { if (n <= 0) n = 1; printf "%.4f", c / n }')"
+              echo "$(date +%s),${cname},${cpu_clean},${cpu_all_threads},${host_cpu_threads}" >> "${cpu_file}"
+            done
+        sleep 1
+      done
+    ) &
+    cpu_sampler_pid=$!
+    echo "   CPU sampling → ${cpu_file}"
+  fi
+
   local exit_code=0
   k6 run \
     --env CLIENT_SECRET="${CLIENT_SECRET}" \
     --summary-trend-stats 'avg,min,med,max,p(90),p(95),p(99)' \
     --out "json=${raw_file}" \
     "${PERF_ROOT}/${js_path}" || exit_code=$?
+
+  if [[ -n "${cpu_sampler_pid}" ]]; then
+    kill "${cpu_sampler_pid}" >/dev/null 2>&1 || true
+    wait "${cpu_sampler_pid}" 2>/dev/null || true
+  fi
+
   echo "   Raw output → ${raw_file}"
   echo "   Exit code  : ${exit_code}$([ ${exit_code} -eq 99 ] && echo ' (threshold crossed)' || true)"
-  python3 "${SCRIPT_DIR}/summarise.py" "${raw_file}" || true
+  if [[ -f "${cpu_file}" ]]; then
+    python3 "${SCRIPT_DIR}/summarise.py" "${raw_file}" --cpu-file "${cpu_file}" || true
+  else
+    python3 "${SCRIPT_DIR}/summarise.py" "${raw_file}" || true
+  fi
   if [[ ${exit_code} -ne 0 ]]; then
     FAILED_TESTS+=("${label}(exit=${exit_code})")
   fi
@@ -133,4 +169,8 @@ else
 fi
 echo "Summaries:"
 ls -1t "${SUM_DIR}"/*.json 2>/dev/null | head -20 || echo "(none)"
+
+echo "Generating graphs for backend summaries..."
+python3 "${SCRIPT_DIR}/generate_graphs.py" || true
+
 echo "=================================================================="
