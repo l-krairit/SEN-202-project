@@ -1,0 +1,250 @@
+name: Code Quality & Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────
+  # JOB 1: ESLint — Node.js/Express Backend
+  # Catches code bugs (no-undef, no-unused-vars), style violations,
+  # and security patterns via eslint-plugin-security.
+  # ─────────────────────────────────────────────────────────────────
+  lint-backend:
+    name: "ESLint — Backend (Node.js/Express)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install ESLint and plugins
+        run: |
+          npm install --save-dev \
+            eslint@^9 \
+            @eslint/js \
+            eslint-plugin-security \
+            globals
+
+      - name: Run ESLint (save JSON report as artifact)
+        # continue-on-error so artifact upload always runs even on failure
+        run: npx eslint src/ --format json --output-file eslint-report.json
+        continue-on-error: true
+
+      - name: Run ESLint (human-readable output + enforce CI failure)
+        # --max-warnings=0 means any warn-level finding also fails CI
+        run: npx eslint src/ --max-warnings=0
+
+      - name: Upload ESLint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-eslint-report
+          path: server/eslint-report.json
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB 2: ESLint — Angular/TypeScript Frontend
+  # Runs ng lint using @angular-eslint and @typescript-eslint rules.
+  # Config generated locally via: npx ng add @angular-eslint/schematics
+  # ─────────────────────────────────────────────────────────────────
+  lint-frontend:
+    name: "ESLint — Frontend (Angular/TypeScript)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web_app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: web_app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ng lint (save JSON report as artifact)
+        run: npx ng lint --format json > lint-report.json 2>&1
+        continue-on-error: true
+
+      - name: Run ng lint (enforce CI failure on errors)
+        run: npx ng lint
+
+      - name: Upload frontend lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-eslint-report
+          path: web_app/lint-report.json
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB 3: Security Audit — npm dependency vulnerabilities
+  # Scans both server and web_app dependency trees.
+  # Fails CI on HIGH or CRITICAL CVEs. Moderate/low are documented.
+  # ─────────────────────────────────────────────────────────────────
+  security-audit:
+    name: "Security Audit — npm dependencies"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Audit backend dependencies (save full JSON for report)
+        run: npm audit --json > backend-audit.json 2>&1 || true
+        working-directory: server
+
+      - name: Audit frontend dependencies (save full JSON for report)
+        run: npm audit --json > frontend-audit.json 2>&1 || true
+        working-directory: web_app
+
+      - name: Fail on HIGH or CRITICAL backend vulnerabilities
+        run: npm audit --audit-level=high
+        working-directory: server
+
+      - name: Fail on HIGH or CRITICAL frontend vulnerabilities
+        run: npm audit --audit-level=high
+        working-directory: web_app
+
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-audit-reports
+          path: |
+            server/backend-audit.json
+            web_app/frontend-audit.json
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB 4: Lint — Performance Tests (k6 JS + Playwright Python)
+  # Two tools in one job:
+  #   ESLint (style-only) on k6 JavaScript test scripts
+  #   flake8 on Playwright Python tests and graph scripts
+  # Note: no-undef is disabled for k6 — k6 runtime globals (http,
+  # check, sleep) are injected by the k6 engine, not Node.js.
+  # ─────────────────────────────────────────────────────────────────
+  lint-perf-tests:
+    name: "Lint — Performance Tests (k6 JS + Playwright Python)"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── JavaScript: k6 load/stress/spike/soak scripts ────────────
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install ESLint for k6 scripts
+        run: npm install --save-dev eslint@^9 @eslint/js globals
+        working-directory: performance-tests/k6
+
+      - name: Run ESLint on k6 scripts (save JSON report)
+        run: npx eslint . --format json --output-file k6-eslint-report.json
+        working-directory: performance-tests/k6
+        continue-on-error: true
+
+      - name: Run ESLint on k6 scripts (enforce CI failure)
+        run: npx eslint .
+        working-directory: performance-tests/k6
+
+      # ── Python: Playwright browser tests + graph scripts ─────────
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install flake8
+        run: pip install flake8
+
+      - name: Run flake8 on Playwright tests (save report)
+        run: |
+          flake8 playwright/ scripts/ \
+            --max-line-length=120 \
+            --statistics \
+            --output-file=flake8-report.txt || true
+        working-directory: performance-tests
+        continue-on-error: true
+
+      - name: Run flake8 (enforce CI failure on errors)
+        run: flake8 playwright/ scripts/ --max-line-length=120 --count
+        working-directory: performance-tests
+
+      - name: Upload performance test lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-tests-lint-reports
+          path: |
+            performance-tests/k6/k6-eslint-report.json
+            performance-tests/flake8-report.txt
+          retention-days: 7
+
+  # ─────────────────────────────────────────────────────────────────
+  # JOB 5: Unit Tests — Jest
+  # Runs the full Jest suite (114 tests) with coverage.
+  # Included alongside static analysis to demonstrate that both layers
+  # catch the same sessionlocale bug: ESLint (no-undef) and Jest
+  # (failing integration test) both fail on Push 1, both pass on Push 2.
+  # ─────────────────────────────────────────────────────────────────
+  test-backend:
+    name: "Unit Tests — Jest (Node.js/Express)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Jest unit tests with coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jest-coverage-report
+          path: server/coverage/
+          retention-days: 7

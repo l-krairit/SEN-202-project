@@ -8,6 +8,8 @@
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
     "migrate": "node src/db.js --migrate",
+    "lint": "eslint src/ --max-warnings=0",
+    "lint:report": "eslint src/ --format json --output-file eslint-report.json",
     "test": "node --experimental-vm-modules node_modules/.bin/jest",
     "test:watch": "npm test -- --watch",
     "test:coverage": "npm test -- --coverage",
@@ -33,7 +35,11 @@
     "nodemon": "^3.0.1",
     "jest": "^29.7.0",
     "supertest": "^6.3.3",
-    "@jest/globals": "^29.7.0"
+    "@jest/globals": "^29.7.0",
+    "eslint": "^9",
+    "@eslint/js": "^9",
+    "eslint-plugin-security": "^3",
+    "globals": "^15"
   },
   "keywords": ["express", "sqlite", "api", "kiosk"],
   "author": "View til Touch Team",

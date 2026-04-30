@@ -1,0 +1,12 @@
+[flake8]
+max-line-length = 120
+exclude =
+    __pycache__,
+    .git,
+    node_modules
+# W503: line break before binary operator
+# PEP 8 allows both W503 and W504 styles; codebase is internally consistent
+# with W503 pattern and changing would produce noisy diffs with no functional gain.
+ignore = W503
+statistics = true
+count = true
