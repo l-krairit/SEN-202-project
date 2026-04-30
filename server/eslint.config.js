@@ -23,6 +23,7 @@ export default [
       "no-unused-vars": ["error", {
         argsIgnorePattern: "^_",
         varsIgnorePattern: "^_",
+        caughtErrorsIgnorePattern: "^_",
       }],
       "eqeqeq": ["error", "always"],
       "no-var": "error",

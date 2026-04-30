@@ -70,7 +70,7 @@ class ViewTilTouchServer {
         maxAge: "365d", // Cache for 1 year
         etag: true,
         lastModified: true,
-        setHeaders: (res, path) => {
+        setHeaders: (res, _path) => {
           // Add CORS headers for static files
           res.set("Access-Control-Allow-Origin", "*");
           res.set("Access-Control-Allow-Methods", "GET");

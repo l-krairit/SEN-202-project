@@ -20,7 +20,7 @@ export function initDatabase(dbPath) {
     if (db) {
       try {
         db.close();
-      } catch (error) {
+      } catch (_error) {
         // Ignore close errors
       }
       db = null;

@@ -108,8 +108,8 @@ class LeaderboardSSE {
 
       // Get top 10 sessions for legacy marking
       let legacySessions = [];
-      let legacyNames = new Set();
-      let legacySessionIds = new Set();
+      const legacyNames = new Set();
+      const legacySessionIds = new Set();
 
       // Find all sessions that were ever rank 1 (legacy)
       // For today leaderboard, only consider today; for alltime, consider all

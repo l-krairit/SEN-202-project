@@ -22,7 +22,7 @@ function shuffleArray(array) {
 }
 
 // Generate questions for a game session - simplified to just pick 5 random voices
-function generateQuestions(db, sessionId, rounds, locale) {
+function generateQuestions(db, sessionId, rounds, _locale) {
   // Get all active voices
   const voices = db.prepare("SELECT * FROM voices WHERE is_active = 1").all();
 
@@ -170,7 +170,7 @@ router.post("/:sessionId/start", (req, res, next) => {
       return res.status(400).json({ error: "Game session is not in progress" });
     }
 
-    const activeLocale = locale || sessionlocale;
+    const activeLocale = locale || session.locale;
     if (locale && locale !== session.locale) {
       db.prepare("UPDATE game_sessions SET locale = ? WHERE session_id = ?")
         .run(locale, sessionId);
@@ -360,7 +360,7 @@ router.post("/:sessionId/submit", (req, res, next) => {
     const results = [];
 
     // Default round time is 20 seconds
-    const defaultRoundTimeSec = 20;
+    const _defaultRoundTimeSec = 20;
 
     const transaction = db.transaction(() => {
       // Clear any existing answers for this session

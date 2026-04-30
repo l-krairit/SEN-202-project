@@ -407,7 +407,7 @@ router.post(
       // Validate URL format
       try {
         new URL(source_url);
-      } catch (error) {
+      } catch (_error) {
         return res.status(400).json({
           error: "Invalid source_url format",
         });
@@ -488,7 +488,7 @@ router.put("/ttt/items/:id", (req, res, next) => {
     if (source_url) {
       try {
         new URL(source_url);
-      } catch (error) {
+      } catch (_error) {
         return res.status(400).json({
           error: "Invalid source_url format",
         });
