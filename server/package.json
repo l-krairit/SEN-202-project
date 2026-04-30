@@ -43,7 +43,8 @@
   },
   "jest": {
     "roots": ["<rootDir>/../unittests"],
-    "setupFiles": ["<rootDir>/../unittests/setup.js"]
+    "setupFiles": ["<rootDir>/../unittests/setup.js"],
+    "modulePaths": ["<rootDir>/node_modules"]
   },
   "keywords": ["express", "sqlite", "api", "kiosk"],
   "author": "View til Touch Team",

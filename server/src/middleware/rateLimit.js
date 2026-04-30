@@ -1,5 +1,5 @@
 // Simple in-memory rate limiter for file uploads
-class RateLimiter {
+export class RateLimiter {
   constructor(maxRequests = 10, windowMs = 60000) {
     this.maxRequests = maxRequests;
     this.windowMs = windowMs;

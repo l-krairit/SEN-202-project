@@ -171,7 +171,7 @@ jobs:
           node-version: "20"
 
       - name: Install ESLint for k6 scripts
-        run: npm install --save-dev eslint@^9 @eslint/js globals
+        run: npm install --save-dev eslint@^9 @eslint/js@^9 globals
         working-directory: performance-tests/k6
 
       - name: Run ESLint on k6 scripts (save JSON report)
