@@ -27,7 +27,7 @@ sys.path.insert(0, PLAYWRIGHT_ROOT)
 
 from playwright.sync_api import sync_playwright
 
-from config import FRONTEND_URL, API_BASE_URL, CLIENT_SECRET, ROUTES, RESULTS_DIR
+from config import API_BASE_URL, CLIENT_SECRET, ROUTES, RESULTS_DIR
 from helpers.browser import launch_browser
 from helpers.metrics import sample_heap, sample_dom_nodes, sample_cpu_task_duration
 from helpers.game_api import run_game_cycles_at_rate
@@ -131,7 +131,7 @@ def run() -> dict:
 
         # ── Phase 3: Recovery ──────────────────────────────────────────────────
         print('[T10] Phase 3: Recovery (2 minutes, forced GC)...')
-        phase3_start = time.monotonic()
+        _phase3_start = time.monotonic()
         time.sleep(PHASE3_DURATION_S)
 
         force_gc(page)

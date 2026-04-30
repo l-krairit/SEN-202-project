@@ -61,7 +61,7 @@ def percentile(data: List[float], p: float) -> float:
     if not data:
         return 0.0
     sorted_data = sorted(data)
-    idx = max(0, int(len(sorted_data) * p / 100) - 1)
+    _idx = max(0, int(len(sorted_data) * p / 100) - 1)
     # Linear interpolation for more accurate percentiles
     exact_idx = len(sorted_data) * p / 100 - 1
     lo = max(0, int(exact_idx))

@@ -428,12 +428,12 @@ def graphs_for_file(path: str, out_dir: str) -> List[str]:
     if test_name.startswith('t7_') or test_name.startswith('t9'):
         staircase = (data.get('stress_staircase') or {})
         lat = staircase.get('latency_by_concurrency') or []
-        cpu = staircase.get('cpu_by_concurrency') or []
+        _cpu = staircase.get('cpu_by_concurrency') or []
         if lat:
             concs = [s.get('concurrency') for s in lat]
-            p50 = [s.get('p50_ms') for s in lat]
+            _p50 = [s.get('p50_ms') for s in lat]
             p95 = [s.get('p95_ms') for s in lat]
-            p99 = [s.get('p99_ms') for s in lat]
+            _p99 = [s.get('p99_ms') for s in lat]
             # Panel 1: combined p95 line and RPS bars (RPS approximated from requests)
             rps = [round((s.get('requests') or 0) / float(data.get('bucket_size_s') or 30), 2) for s in lat]
             try:

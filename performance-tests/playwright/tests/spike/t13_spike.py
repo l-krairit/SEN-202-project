@@ -23,7 +23,6 @@ import time
 import multiprocessing
 import concurrent.futures
 from datetime import datetime, timezone
-from typing import Optional
 
 PLAYWRIGHT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, PLAYWRIGHT_ROOT)

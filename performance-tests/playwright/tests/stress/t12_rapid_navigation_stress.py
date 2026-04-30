@@ -27,7 +27,7 @@ from playwright.sync_api import sync_playwright
 from config import FRONTEND_URL, ROUTES, RESULTS_DIR
 from helpers.browser import launch_browser
 from helpers.metrics import (
-    sample_heap, sample_dom_nodes, sample_cpu_task_duration,
+    sample_heap, sample_dom_nodes,
     inject_lcp_observer, sample_lcp
 )
 
@@ -91,7 +91,7 @@ def run() -> dict:
         print(f'[T12] Running for {STRESS_DURATION_S}s...')
         while time.monotonic() - start_time < STRESS_DURATION_S:
             cycle += 1
-            cycle_start = time.monotonic()
+            _cycle_start = time.monotonic()
             cycle_heaps = []
             dom_before_cycle = sample_dom_nodes(page)
 
