@@ -1,0 +1,6 @@
+{
+  "name": "k6-performance-tests",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "k6 load/stress/spike/soak test scripts for View til Touch"
+}
