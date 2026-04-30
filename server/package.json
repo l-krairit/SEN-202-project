@@ -10,7 +10,7 @@
     "migrate": "node src/db.js --migrate",
     "lint": "eslint src/",
     "lint:report": "eslint src/ --format json --output-file eslint-report.json",
-    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "test": "node --experimental-vm-modules node_modules/.bin/jest --forceExit",
     "test:watch": "npm test -- --watch",
     "test:coverage": "npm test -- --coverage",
     "setup-test-data": "node setup-test-data.js",

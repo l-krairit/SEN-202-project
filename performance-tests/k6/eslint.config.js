@@ -1,4 +1,3 @@
-import js from "@eslint/js";
 import globals from "globals";
 
 export default [
@@ -21,7 +20,11 @@ export default [
       // ── ERROR LEVEL ──────────────────────────────────────────────
       "no-var": "error",
       "prefer-const": "error",
-      "eqeqeq": ["error", "always"],
+      // null: "ignore" because `val != null` in config.js is intentional —
+      // it guards against both null AND undefined from k6 metric data.
+      // Changing to `!== null` would miss undefined and cause .toFixed() to throw.
+      // This is a valid JavaScript idiom; eqeqeq fires a false positive here.
+      "eqeqeq": ["error", "always", { "null": "ignore" }],
 
       // ── WARN LEVEL ───────────────────────────────────────────────
       "semi": ["warn", "always"],
